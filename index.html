@@ -1,0 +1,373 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080817">
+  <meta name="description" content="amoore Studio — пространство для управления и создания сайтов.">
+
+  <title>amoore Studio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a href="#" class="brand" aria-label="amoore Studio — проекты">
+        <span class="brand-mark">a.</span>
+        <span class="brand-name">
+          <strong>amoore Studio</strong>
+          <span>Website workspace</span>
+        </span>
+      </a>
+
+      <div class="workspace-switcher">
+        <div class="workspace-avatar">A</div>
+        <div class="workspace-info">
+          <span id="sidebar-workspace-name">Моё пространство</span>
+          <small>Рабочее пространство</small>
+        </div>
+      </div>
+
+      <div class="sidebar-label">Рабочая область</div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="projects" type="button">
+          <span class="nav-icon">▦</span>
+          <span>Проекты</span>
+          <span class="nav-count" id="project-count">0</span>
+        </button>
+
+        <button class="nav-item" data-view="templates" type="button">
+          <span class="nav-icon">▤</span>
+          <span>Шаблоны</span>
+        </button>
+
+        <button class="nav-item" data-view="media" type="button">
+          <span class="nav-icon">▧</span>
+          <span>Медиатека</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-label" style="margin-top: 30px;">Пространство</div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item" data-view="settings" type="button">
+          <span class="nav-icon">⚙</span>
+          <span>Настройки</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-profile">
+        <div class="profile-avatar">A</div>
+        <div class="profile-info">
+          <strong>Администратор</strong>
+          <span>Владелец пространства</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span id="breadcrumb-current">Проекты</span>
+        </div>
+
+        <div class="topbar-right">
+          <button id="theme-toggle" class="icon-button" type="button"
+            aria-label="Переключить тему" title="Переключить тему">☼</button>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <!-- PROJECTS -->
+        <section class="view active" id="view-projects">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">Управление сайтами</span>
+              <h1>Ваши проекты</h1>
+              <p>Создавайте, организуйте и развивайте свои цифровые проекты в одном месте.</p>
+            </div>
+
+            <button class="primary-button" id="new-project-button" type="button">
+              <span>＋</span> Новый проект
+            </button>
+          </div>
+
+          <section class="welcome-banner">
+            <div class="welcome-content">
+              <span class="eyebrow">amoore Studio</span>
+              <h2>Всё начинается с идеи.</h2>
+              <p>Единое пространство для ваших сайтов, материалов и будущих проектов.</p>
+            </div>
+            <div class="welcome-decoration">a.</div>
+          </section>
+
+          <div class="section-heading">
+            <div>
+              <h2>Все проекты <span id="projects-heading-count">0</span></h2>
+              <p>Ваши сайты и рабочие пространства.</p>
+            </div>
+          </div>
+
+          <div class="projects-toolbar">
+            <div class="toolbar-left">
+              <div class="search-box">
+                <input id="project-search" type="search"
+                  placeholder="Поиск проектов..." autocomplete="off">
+              </div>
+
+              <select id="project-filter" aria-label="Фильтр проектов">
+                <option value="all">Все проекты</option>
+                <option value="active">Опубликованные</option>
+                <option value="draft">Черновики</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="projects-grid" class="projects-grid"></div>
+
+          <div id="projects-empty" class="empty-state">
+            <div class="empty-icon">▦</div>
+            <h3>Здесь пока пусто</h3>
+            <p>Создайте первый проект, чтобы начать работу.</p>
+            <button class="primary-button" id="empty-create-button" type="button">
+              Создать проект
+            </button>
+          </div>
+        </section>
+
+        <!-- TEMPLATES -->
+        <section class="view" id="view-templates">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">Библиотека решений</span>
+              <h1>Шаблоны</h1>
+              <p>Выберите основу для нового сайта. Каждый шаблон можно будет настроить под свой проект.</p>
+            </div>
+          </div>
+
+          <div class="section-heading">
+            <div>
+              <h2>Коллекция шаблонов</h2>
+              <p>Начните с подходящей структуры.</p>
+            </div>
+          </div>
+
+          <div class="template-grid" id="template-grid"></div>
+        </section>
+
+        <!-- MEDIA -->
+        <section class="view" id="view-media">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">Файлы и материалы</span>
+              <h1>Медиатека</h1>
+              <p>Изображения и визуальные материалы для ваших проектов.</p>
+            </div>
+
+            <label class="media-upload-label" for="media-upload">
+              ＋ Загрузить файлы
+            </label>
+            <input id="media-upload" type="file" accept="image/*" multiple hidden>
+          </div>
+
+          <div class="media-toolbar">
+            <div>
+              <h2>Все изображения</h2>
+              <p class="muted text-small" id="media-count">0 файлов</p>
+            </div>
+
+            <input id="media-search" type="search"
+              placeholder="Поиск изображений..." aria-label="Поиск изображений">
+          </div>
+
+          <div class="media-grid" id="media-grid"></div>
+
+          <div class="empty-state" id="media-empty">
+            <div class="empty-icon">▧</div>
+            <h3>Медиатека пока пуста</h3>
+            <p>Загрузите изображения, чтобы использовать их в проектах.</p>
+            <label class="media-upload-label" for="media-upload-empty">
+              Загрузить изображения
+            </label>
+            <input id="media-upload-empty" type="file" accept="image/*" multiple hidden>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="view" id="view-settings">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">Управление пространством</span>
+              <h1>Настройки</h1>
+              <p>Основные параметры и внешний вид amoore Studio.</p>
+            </div>
+          </div>
+
+          <div class="settings-layout">
+            <div class="settings-sidebar">
+              <button class="settings-tab active" data-settings-tab="workspace" type="button">
+                Пространство
+              </button>
+              <button class="settings-tab" data-settings-tab="appearance" type="button">
+                Внешний вид
+              </button>
+              <button class="settings-tab" data-settings-tab="account" type="button">
+                Аккаунт
+              </button>
+            </div>
+
+            <div class="settings-content active" id="settings-workspace">
+              <h2>Рабочее пространство</h2>
+              <p>Название пространства, в котором находятся ваши проекты.</p>
+
+              <div class="settings-field">
+                <label for="workspace-name-input">Название</label>
+                <input id="workspace-name-input" type="text"
+                  maxlength="50" placeholder="Моё пространство">
+              </div>
+
+              <button class="primary-button" id="save-workspace" type="button">
+                Сохранить изменения
+              </button>
+            </div>
+
+            <div class="settings-content" id="settings-appearance">
+              <h2>Внешний вид</h2>
+              <p>Выберите оформление рабочей области.</p>
+
+              <div class="theme-options">
+                <button class="theme-option active" data-theme-choice="light" type="button">
+                  <span class="theme-swatch light"></span>
+                  Светлая тема
+                </button>
+
+                <button class="theme-option" data-theme-choice="dark" type="button">
+                  <span class="theme-swatch dark"></span>
+                  Тёмная тема
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-content" id="settings-account">
+              <h2>Аккаунт</h2>
+              <p>Управление доступом и профилем будет подключено на следующем этапе.</p>
+
+              <div class="detail-placeholder">
+                <strong>Локальный режим</strong>
+                <span>Сейчас Studio работает в браузере на этом устройстве. Авторизация и облачная синхронизация пока не подключены.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROJECT DETAIL -->
+        <section class="view" id="view-project-detail">
+          <div class="project-detail-header">
+            <div>
+              <button class="ghost-button" id="back-to-projects" type="button">
+                ← Все проекты
+              </button>
+
+              <span class="eyebrow">Рабочая область проекта</span>
+              <h1 id="detail-title">Название проекта</h1>
+              <p id="detail-description">Описание проекта</p>
+              <span id="detail-status" class="draft-pill">Черновик</span>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <span class="eyebrow">Конструктор сайта</span>
+            <h2>Следующий этап — создание сайта</h2>
+            <p>Здесь будет располагаться визуальный редактор: страницы, блоки, стили, изображения и настройки публикации.</p>
+
+            <div class="gold-divider"></div>
+
+            <div class="detail-grid">
+              <div class="detail-placeholder">
+                <strong>Страницы</strong>
+                <span>Управление страницами будущего сайта.</span>
+              </div>
+
+              <div class="detail-placeholder">
+                <strong>Дизайн</strong>
+                <span>Настройка цветов, шрифтов и оформления.</span>
+              </div>
+
+              <div class="detail-placeholder">
+                <strong>Материалы</strong>
+                <span>Изображения и другие файлы проекта.</span>
+              </div>
+
+              <div class="detail-placeholder">
+                <strong>Публикация</strong>
+                <span>Подготовка сайта к размещению в интернете.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- PROJECT MODAL -->
+  <div class="modal-backdrop" id="project-modal">
+    <form class="modal" id="project-form">
+      <span class="eyebrow">Новый проект</span>
+      <h2>Создать проект</h2>
+      <p class="modal-description">Укажите основную информацию. Её можно будет изменить позже.</p>
+
+      <div class="form-group">
+        <label for="project-name">Название проекта</label>
+        <input id="project-name" type="text" maxlength="70"
+          placeholder="Например, amoore" required>
+      </div>
+
+      <div class="form-group">
+        <label for="project-description">Описание</label>
+        <textarea id="project-description" maxlength="300"
+          placeholder="Кратко расскажите о проекте"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="project-type">Тип проекта</label>
+        <select id="project-type">
+          <option value="Сайт компании">Сайт компании</option>
+          <option value="Портфолио">Портфолио</option>
+          <option value="Блог или журнал">Блог или журнал</option>
+          <option value="Интернет-магазин">Интернет-магазин</option>
+          <option value="Личный проект">Личный проект</option>
+          <option value="Другое">Другое</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" data-close-modal="project-modal">
+          Отмена
+        </button>
+        <button class="primary-button" type="submit">
+          Сохранить проект
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
