@@ -4,7 +4,7 @@
     {
       "label": "amoore: отправить обновление в GitHub",
       "type": "shell",
-      "command": "git add . && git commit -m \"Update amoore Studio\" && git push",
+      "command": "git add . && (git diff --cached --quiet || git commit -m \"Update amoore Studio\") && git push",
       "group": "build",
       "problemMatcher": []
     }
