@@ -126,7 +126,7 @@
     try {
       const all = S.getProjects(), projects = ids ? all.filter(p => ids.includes(String(p.id))) : all;
       const media = await S.getAllMedia();
-      const images = await Promise.all(media.map(async m => ({ id: m.id, name: m.name, type: m.type || m.blob.type, dataUrl: await blobToDataUrl(m.blob) })));
+      const images = await Promise.all(media.map(async m => ({ id: m.id, name: m.name, type: m.type || m.blob.type, projectId: m.projectId, path: m.path, dataUrl: await blobToDataUrl(m.blob) })));
       const backup = await buildBackup({ projects, workspace: S.getWorkspace(), images });
       download("amoore-studio-" + (ids ? "project" : "all") + "-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(backup));
       S.toast("Резервная копия скачана (" + projects.length + " проект., " + images.length + " изобр.)");
@@ -140,7 +140,7 @@
       snapshot(ls, "Перед импортом");
       const plan = planImport(S.getProjects(), res.backup.projects);
       const have = new Set((await S.getAllMedia()).map(m => m.id));
-      for (const im of res.backup.images) if (!have.has(im.id)) await S.putMedia({ id: im.id, name: im.name, type: im.type, blob: await dataUrlToBlob(im.dataUrl), size: im.size || 0, createdAt: new Date().toISOString() });
+      for (const im of res.backup.images) if (!have.has(im.id)) await S.putMedia({ id: im.id, name: im.name, type: im.type, blob: await dataUrlToBlob(im.dataUrl), size: im.size || 0, projectId: im.projectId, path: im.path, createdAt: new Date().toISOString() });
       S.setProjects(plan.projects); await S.refreshMedia(); renderPanel();
       S.toast("Импортировано проектов: " + plan.added + (plan.renamed ? " (с новым именем: " + plan.renamed + ")" : ""));
     } catch (e) { console.error(e); S.toast("Не удалось импортировать файл"); }

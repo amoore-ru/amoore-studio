@@ -2257,3 +2257,10 @@ body.dark .workspace-avatar { background: #2a1c55; color: #efe9fb; border: 1px s
 .sc-gutter { height: 380px; }
 .sc-note { display: block; color: var(--text-muted); margin: 0 0 12px; }
 #sc-prevsel { min-height: 42px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; max-width: 100%; }
+
+/* ---------- Правка кликом и новости (этап 5) ---------- */
+.sc-insp { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 0 0 12px; }
+.sc-insp:empty { display: none; }
+.sc-insp label { display: grid; gap: 4px; font-size: 13px; color: var(--text-secondary); flex: 1 1 220px; }
+.sc-insp input, .sc-insp select { min-height: 42px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; max-width: 100%; }
+.secondary-button[aria-pressed="true"] { border-color: var(--gold-hair); }
