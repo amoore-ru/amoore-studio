@@ -495,6 +495,8 @@ function deleteProject(id) {
     return;
   }
 
+  emitStudioEvent("project:deleted", { project });
+
   if (String(currentProjectId) === String(id)) {
     currentProjectId = null;
     showView("projects");
@@ -757,7 +759,7 @@ async function refreshMedia() {
   if (!grid) return;
 
   try {
-    mediaItems = await getAllMedia();
+    mediaItems = (await getAllMedia()).filter(item => !item.projectId);
     renderMedia();
   } catch (error) {
     console.error("Ошибка медиатеки:", error);
@@ -967,7 +969,7 @@ function validateProjects() {
 }
 
 window.AmooreStudio = Object.freeze({
-  version: "3.0-stage3",
+  version: "3.0-stage4",
   on(name, fn) { (studioListeners[name] ||= []).push(fn); },
   emit: emitStudioEvent,
   toast,
@@ -1010,6 +1012,8 @@ window.AmooreStudio = Object.freeze({
   getWorkspace: () => localStorage.getItem(KEYS.workspace) || "",
   getAllMedia,
   putMedia,
+  removeMedia,
+  openProject: id => openProject(id),
   refreshMedia
 });
 

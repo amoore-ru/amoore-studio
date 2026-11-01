@@ -2249,3 +2249,11 @@ body.dark .workspace-avatar { background: #2a1c55; color: #efe9fb; border: 1px s
 .ed-block > header { flex-wrap: wrap; }
 .ed-block > header > div:first-child { min-width: 0; flex: 1 1 140px; }
 .ed-block header small { max-width: 100%; }
+
+/* ---------- Импорт сайта и редактор кода (этап 4) ---------- */
+.sc-code { display: flex; border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden; background: var(--surface-soft); margin: 0 0 14px; }
+.sc-gutter { margin: 0; padding: 14px 8px 14px 12px; min-width: 44px; text-align: right; color: var(--text-muted); font: 13px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow: hidden; user-select: none; border-right: 1px solid var(--border); }
+#sc-text { flex: 1; min-width: 0; height: 380px; padding: 14px; border: 0; outline: 0; resize: vertical; background: transparent; color: var(--text); font: 13px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; tab-size: 2; white-space: pre; overflow: auto; }
+.sc-gutter { height: 380px; }
+.sc-note { display: block; color: var(--text-muted); margin: 0 0 12px; }
+#sc-prevsel { min-height: 42px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; max-width: 100%; }

@@ -129,6 +129,7 @@
   async function open(id) {
     flush();
     const project = S.getProject(id); if (!project) return;
+    if (project.kind === "site") { if (host && host.parentNode) host.remove(); cur = null; dirty = false; return; }
     if (!Array.isArray(project.pages)) project.pages = [];
     if (!project.pages.length) { project.pages.push({ id: S.uid(), title: "Главная", slug: "index", blocks: [] }); dirty = true; }
     if (!project.settings || typeof project.settings !== "object") project.settings = {};
