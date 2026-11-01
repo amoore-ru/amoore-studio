@@ -1,373 +1,111 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080817">
-  <meta name="description" content="amoore Studio — пространство для управления и создания сайтов.">
-
-  <title>amoore Studio</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>amoore — ИИ-подруга в Telegram</title>
+<meta name="description" content="amoore — тёплый ИИ-бот в Telegram: болтает, помогает, ведёт игры и наводит порядок в группах.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🐳</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-  <div class="app-shell">
+<button class="theme" id="theme" type="button" aria-label="Переключить светлую и тёмную тему"></button>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <a href="#" class="brand" aria-label="amoore Studio — проекты">
-        <span class="brand-mark">a.</span>
-        <span class="brand-name">
-          <strong>amoore Studio</strong>
-          <span>Website workspace</span>
-        </span>
-      </a>
+<header class="hero">
+ <div class="hero-in">
+  <h1>amoore</h1>
+  <p>Тёплая ИИ-подруга в Telegram. Поболтает, поможет и присмотрит за вашим чатом.</p>
+  <a class="btn" href="https://t.me/asoave_bot">Открыть в Telegram</a>
+ </div>
+</header>
 
-      <div class="workspace-switcher">
-        <div class="workspace-avatar">A</div>
-        <div class="workspace-info">
-          <span id="sidebar-workspace-name">Моё пространство</span>
-          <small>Рабочее пространство</small>
-        </div>
-      </div>
+<section id="intro">
+ <h2>Знакомьтесь: робот и кит</h2>
+ <p style="max-width:56ch;margin:0">amoore живёт в Telegram и пишет как живой человек: шутит, поддерживает и помнит, что вы любите. А ещё она умеет вести игры и следить за порядком в группах.</p>
+ <div class="duo"><img class="st" style="--r:-4deg" src="images/sticker-hug.webp" alt="Робот обнимает кита" width="344" height="375"></div>
+</section>
 
-      <div class="sidebar-label">Рабочая область</div>
+<section id="can" class="pad">
+ <img class="st corner r" style="--r:6deg" src="images/sticker-laptop.webp" alt="Робот с ноутбуком и кит" width="373" height="369">
+ <h2>Что умеет amoore</h2>
+ <div class="feat">
+  <div><h3>Живое общение</h3><p>Отвечает по-человечески, с юмором и характером. Характер можно настроить под себя.</p></div>
+  <div><h3>Игры и РП-команды</h3><p>Дуэли, рулетка, «подбрось монетку» и десятки ролевых действий: обнять, похвалить, отправить в темницу.</p></div>
+  <div><h3>Порядок в группе</h3><p>Антифлуд, запрет ссылок, проверка новичков кнопкой, ночной режим и чистка чата командой «-смс 20».</p></div>
+  <div><h3>Полезные мелочи</h3><p>Погода по городу, выбор из вариантов, совместимость пар, рассылки для владельца.</p></div>
+ </div>
+ <div class="duo" style="justify-content:flex-end"><img class="st" style="--r:-5deg;width:min(40vw,210px)" src="images/sticker-hearts.webp" alt="Робот машет рукой, вокруг сердечки" width="367" height="376"></div>
+</section>
 
-      <nav class="sidebar-nav">
-        <button class="nav-item active" data-view="projects" type="button">
-          <span class="nav-icon">▦</span>
-          <span>Проекты</span>
-          <span class="nav-count" id="project-count">0</span>
-        </button>
+<section id="news" class="pad">
+ <img class="st corner r" style="--r:-6deg" src="images/sticker-sleep.webp" alt="Робот и кит спят" width="377" height="369">
+ <h2>Что нового</h2>
+ <div class="tabs" id="tabs">
+  <button class="tab" type="button" data-t="all" aria-pressed="true">Все</button>
+  <button class="tab" type="button" data-t="news" aria-pressed="false">Новости</button>
+  <button class="tab" type="button" data-t="patch" aria-pressed="false">Патчи</button>
+  <button class="tab" type="button" data-t="soon" aria-pressed="false">Скоро</button>
+ </div>
+ <div class="news" id="list"></div>
+</section>
 
-        <button class="nav-item" data-view="templates" type="button">
-          <span class="nav-icon">▤</span>
-          <span>Шаблоны</span>
-        </button>
-
-        <button class="nav-item" data-view="media" type="button">
-          <span class="nav-icon">▧</span>
-          <span>Медиатека</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-label" style="margin-top: 30px;">Пространство</div>
-
-      <nav class="sidebar-nav">
-        <button class="nav-item" data-view="settings" type="button">
-          <span class="nav-icon">⚙</span>
-          <span>Настройки</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-spacer"></div>
-
-      <div class="sidebar-profile">
-        <div class="profile-avatar">A</div>
-        <div class="profile-info">
-          <strong>Администратор</strong>
-          <span>Владелец пространства</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- MAIN -->
-    <main class="main">
-      <header class="topbar">
-        <div class="topbar-left">
-          <span id="breadcrumb-current">Проекты</span>
-        </div>
-
-        <div class="topbar-right">
-          <button id="theme-toggle" class="icon-button" type="button"
-            aria-label="Переключить тему" title="Переключить тему">☼</button>
-        </div>
-      </header>
-
-      <div class="content">
-
-        <!-- PROJECTS -->
-        <section class="view active" id="view-projects">
-          <div class="page-heading">
-            <div>
-              <span class="eyebrow">Управление сайтами</span>
-              <h1>Ваши проекты</h1>
-              <p>Создавайте, организуйте и развивайте свои цифровые проекты в одном месте.</p>
-            </div>
-
-            <button class="primary-button" id="new-project-button" type="button">
-              <span>＋</span> Новый проект
-            </button>
-          </div>
-
-          <section class="welcome-banner">
-            <div class="welcome-content">
-              <span class="eyebrow">amoore Studio</span>
-              <h2>Всё начинается с идеи.</h2>
-              <p>Единое пространство для ваших сайтов, материалов и будущих проектов.</p>
-            </div>
-            <div class="welcome-decoration">a.</div>
-          </section>
-
-          <div class="section-heading">
-            <div>
-              <h2>Все проекты <span id="projects-heading-count">0</span></h2>
-              <p>Ваши сайты и рабочие пространства.</p>
-            </div>
-          </div>
-
-          <div class="projects-toolbar">
-            <div class="toolbar-left">
-              <div class="search-box">
-                <input id="project-search" type="search"
-                  placeholder="Поиск проектов..." autocomplete="off">
-              </div>
-
-              <select id="project-filter" aria-label="Фильтр проектов">
-                <option value="all">Все проекты</option>
-                <option value="active">Опубликованные</option>
-                <option value="draft">Черновики</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="projects-grid" class="projects-grid"></div>
-
-          <div id="projects-empty" class="empty-state">
-            <div class="empty-icon">▦</div>
-            <h3>Здесь пока пусто</h3>
-            <p>Создайте первый проект, чтобы начать работу.</p>
-            <button class="primary-button" id="empty-create-button" type="button">
-              Создать проект
-            </button>
-          </div>
-        </section>
-
-        <!-- TEMPLATES -->
-        <section class="view" id="view-templates">
-          <div class="page-heading">
-            <div>
-              <span class="eyebrow">Библиотека решений</span>
-              <h1>Шаблоны</h1>
-              <p>Выберите основу для нового сайта. Каждый шаблон можно будет настроить под свой проект.</p>
-            </div>
-          </div>
-
-          <div class="section-heading">
-            <div>
-              <h2>Коллекция шаблонов</h2>
-              <p>Начните с подходящей структуры.</p>
-            </div>
-          </div>
-
-          <div class="template-grid" id="template-grid"></div>
-        </section>
-
-        <!-- MEDIA -->
-        <section class="view" id="view-media">
-          <div class="page-heading">
-            <div>
-              <span class="eyebrow">Файлы и материалы</span>
-              <h1>Медиатека</h1>
-              <p>Изображения и визуальные материалы для ваших проектов.</p>
-            </div>
-
-            <label class="media-upload-label" for="media-upload">
-              ＋ Загрузить файлы
-            </label>
-            <input id="media-upload" type="file" accept="image/*" multiple hidden>
-          </div>
-
-          <div class="media-toolbar">
-            <div>
-              <h2>Все изображения</h2>
-              <p class="muted text-small" id="media-count">0 файлов</p>
-            </div>
-
-            <input id="media-search" type="search"
-              placeholder="Поиск изображений..." aria-label="Поиск изображений">
-          </div>
-
-          <div class="media-grid" id="media-grid"></div>
-
-          <div class="empty-state" id="media-empty">
-            <div class="empty-icon">▧</div>
-            <h3>Медиатека пока пуста</h3>
-            <p>Загрузите изображения, чтобы использовать их в проектах.</p>
-            <label class="media-upload-label" for="media-upload-empty">
-              Загрузить изображения
-            </label>
-            <input id="media-upload-empty" type="file" accept="image/*" multiple hidden>
-          </div>
-        </section>
-
-        <!-- SETTINGS -->
-        <section class="view" id="view-settings">
-          <div class="page-heading">
-            <div>
-              <span class="eyebrow">Управление пространством</span>
-              <h1>Настройки</h1>
-              <p>Основные параметры и внешний вид amoore Studio.</p>
-            </div>
-          </div>
-
-          <div class="settings-layout">
-            <div class="settings-sidebar">
-              <button class="settings-tab active" data-settings-tab="workspace" type="button">
-                Пространство
-              </button>
-              <button class="settings-tab" data-settings-tab="appearance" type="button">
-                Внешний вид
-              </button>
-              <button class="settings-tab" data-settings-tab="account" type="button">
-                Аккаунт
-              </button>
-            </div>
-
-            <div class="settings-content active" id="settings-workspace">
-              <h2>Рабочее пространство</h2>
-              <p>Название пространства, в котором находятся ваши проекты.</p>
-
-              <div class="settings-field">
-                <label for="workspace-name-input">Название</label>
-                <input id="workspace-name-input" type="text"
-                  maxlength="50" placeholder="Моё пространство">
-              </div>
-
-              <button class="primary-button" id="save-workspace" type="button">
-                Сохранить изменения
-              </button>
-            </div>
-
-            <div class="settings-content" id="settings-appearance">
-              <h2>Внешний вид</h2>
-              <p>Выберите оформление рабочей области.</p>
-
-              <div class="theme-options">
-                <button class="theme-option active" data-theme-choice="light" type="button">
-                  <span class="theme-swatch light"></span>
-                  Светлая тема
-                </button>
-
-                <button class="theme-option" data-theme-choice="dark" type="button">
-                  <span class="theme-swatch dark"></span>
-                  Тёмная тема
-                </button>
-              </div>
-            </div>
-
-            <div class="settings-content" id="settings-account">
-              <h2>Аккаунт</h2>
-              <p>Управление доступом и профилем будет подключено на следующем этапе.</p>
-
-              <div class="detail-placeholder">
-                <strong>Локальный режим</strong>
-                <span>Сейчас Studio работает в браузере на этом устройстве. Авторизация и облачная синхронизация пока не подключены.</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- PROJECT DETAIL -->
-        <section class="view" id="view-project-detail">
-          <div class="project-detail-header">
-            <div>
-              <button class="ghost-button" id="back-to-projects" type="button">
-                ← Все проекты
-              </button>
-
-              <span class="eyebrow">Рабочая область проекта</span>
-              <h1 id="detail-title">Название проекта</h1>
-              <p id="detail-description">Описание проекта</p>
-              <span id="detail-status" class="draft-pill">Черновик</span>
-            </div>
-          </div>
-
-          <div class="detail-card">
-            <span class="eyebrow">Конструктор сайта</span>
-            <h2>Следующий этап — создание сайта</h2>
-            <p>Здесь будет располагаться визуальный редактор: страницы, блоки, стили, изображения и настройки публикации.</p>
-
-            <div class="gold-divider"></div>
-
-            <div class="detail-grid">
-              <div class="detail-placeholder">
-                <strong>Страницы</strong>
-                <span>Управление страницами будущего сайта.</span>
-              </div>
-
-              <div class="detail-placeholder">
-                <strong>Дизайн</strong>
-                <span>Настройка цветов, шрифтов и оформления.</span>
-              </div>
-
-              <div class="detail-placeholder">
-                <strong>Материалы</strong>
-                <span>Изображения и другие файлы проекта.</span>
-              </div>
-
-              <div class="detail-placeholder">
-                <strong>Публикация</strong>
-                <span>Подготовка сайта к размещению в интернете.</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-      </div>
-    </main>
+<section id="start" class="pad">
+ <img class="st corner r" style="--r:5deg" src="images/sticker-question.webp" alt="Робот задумался, кит удивлён" width="376" height="417">
+ <h2>Как начать</h2>
+ <ol class="how">
+  <li>Нажмите кнопку или наведите камеру на QR-код.</li>
+  <li>В Telegram нажмите «Запустить» или отправьте /start.</li>
+  <li>Чтобы добавить в группу, назначьте бота администратором и напишите /help.</li>
+ </ol>
+ <div class="qr">
+  <img class="code" src="images/qr-code.webp" alt="QR-код бота @asoave_bot" width="200" height="222">
+  <div>
+   <strong>@asoave_bot</strong>
+   <p>Откройте бота в Telegram по коду или по ссылке.</p>
+   <a class="btn" href="https://t.me/asoave_bot">t.me/asoave_bot</a>
   </div>
+  <img class="st" style="--r:4deg" src="images/sticker-cool.webp" alt="Робот и кит в тёмных очках" width="374" height="394">
+ </div>
+</section>
 
-  <!-- PROJECT MODAL -->
-  <div class="modal-backdrop" id="project-modal">
-    <form class="modal" id="project-form">
-      <span class="eyebrow">Новый проект</span>
-      <h2>Создать проект</h2>
-      <p class="modal-description">Укажите основную информацию. Её можно будет изменить позже.</p>
+<section class="cta">
+ <div class="duo"><img class="st" style="--r:4deg;width:min(58vw,260px)" src="images/sticker-heart.webp" alt="Робот держит светящееся сердце" width="359" height="375"></div>
+ <a class="btn" href="https://t.me/asoave_bot">Написать amoore</a>
+</section>
 
-      <div class="form-group">
-        <label for="project-name">Название проекта</label>
-        <input id="project-name" type="text" maxlength="70"
-          placeholder="Например, amoore" required>
-      </div>
+<footer><p><a href="https://t.me/artemiy_nagov">Техническая поддержка</a></p>amoore — ИИ-бот. Ответы пишет нейросеть и они могут быть неточными.</footer>
 
-      <div class="form-group">
-        <label for="project-description">Описание</label>
-        <textarea id="project-description" maxlength="300"
-          placeholder="Кратко расскажите о проекте"></textarea>
-      </div>
-
-      <div class="form-group">
-        <label for="project-type">Тип проекта</label>
-        <select id="project-type">
-          <option value="Сайт компании">Сайт компании</option>
-          <option value="Портфолио">Портфолио</option>
-          <option value="Блог или журнал">Блог или журнал</option>
-          <option value="Интернет-магазин">Интернет-магазин</option>
-          <option value="Личный проект">Личный проект</option>
-          <option value="Другое">Другое</option>
-        </select>
-      </div>
-
-      <div class="modal-actions">
-        <button class="secondary-button" type="button" data-close-modal="project-modal">
-          Отмена
-        </button>
-        <button class="primary-button" type="submit">
-          Сохранить проект
-        </button>
-      </div>
-    </form>
-  </div>
-
-  <div id="toast" role="status" aria-live="polite"></div>
-
-  <script src="app.js"></script>
+<script src="news.js"></script>
+<script>
+(function(){
+ var r=document.documentElement,b=document.getElementById("theme");
+ function cur(){return r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
+ function paint(){b.textContent=cur()==="dark"?"☀️":"🌙"}
+ b.onclick=function(){var n=cur()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}paint()};
+ paint();
+ var L={news:"Новость",patch:"Патч",soon:"Скоро"},list=document.getElementById("list"),f="all";
+ function draw(){
+  list.textContent="";
+  var d=(typeof NEWS!=="undefined"?NEWS:[]).filter(function(n){return f==="all"||n.type===f});
+  if(!d.length){var e=document.createElement("span");e.textContent="Здесь пока пусто.";list.appendChild(e);return}
+  d.forEach(function(n){
+   var i=document.createElement("div");i.className="item";
+   var s=document.createElement("small");s.textContent=[L[n.type]||"",n.date||""].filter(Boolean).join(" · ");
+   var t=document.createElement("b");t.textContent=n.title||"";
+   var x=document.createElement("span");x.textContent=n.text||"";
+   i.appendChild(s);i.appendChild(t);i.appendChild(x);list.appendChild(i);
+  });
+ }
+ document.getElementById("tabs").addEventListener("click",function(e){
+  var t=e.target.closest(".tab");if(!t)return;f=t.getAttribute("data-t");
+  document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-pressed",x===t)});draw();
+ });
+ draw();
+})();
+</script>
 </body>
 </html>

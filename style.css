@@ -2078,3 +2078,174 @@ body.dark #toast {
     width: 100%;
   }
 }
+
+
+/* ---------- Резервные копии и история (этап 1) ---------- */
+.backup-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 18px; }
+.backup-row label.secondary-button { cursor: pointer; }
+.backup-row select { min-height: 42px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; max-width: 100%; }
+.settings-content h3 { margin: 26px 0 12px; font-size: 16px; }
+.history-list { display: grid; gap: 8px; }
+.history-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-soft); }
+.history-item small { display: block; color: var(--text-muted); }
+
+/* ---------- Редактор страниц (этап 2) ---------- */
+.editor-panel { margin-top: 28px; padding: 22px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
+.ed-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ed-head h2 { margin: 0 0 14px; font-size: 20px; }
+.ed-state { color: var(--text-muted); font-size: 13px; }
+.ed-pages, .ed-tools, .ed-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+.ed-chip { min-height: 38px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-soft); color: var(--text); font: inherit; cursor: pointer; }
+.ed-chip.active { background: var(--purple); border-color: var(--gold); color: #fff; }
+.ed-chip.add { border-style: dashed; }
+.ed-tools { color: var(--text-secondary); font-size: 14px; }
+.ed-blocks { display: grid; gap: 10px; margin-bottom: 16px; }
+.ed-block { border: 1px solid var(--border); border-radius: 14px; background: var(--surface-soft); }
+.ed-block.open { border-color: var(--purple-line); }
+.ed-block > header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; }
+.ed-block header small { display: block; color: var(--text-muted); max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-btns { display: flex; gap: 4px; flex: none; }
+.ed-btns button { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.ed-btns button:disabled { opacity: .35; cursor: default; }
+.ed-form { display: grid; gap: 12px; padding: 4px 14px 16px; }
+.ed-form label, .ed-form fieldset { display: grid; gap: 6px; font-size: 14px; color: var(--text-secondary); border: 0; padding: 0; margin: 0; }
+.ed-form input[type="text"], .ed-form textarea, .ed-form select { width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; }
+.ed-form small, .ed-empty { color: var(--text-muted); }
+.ed-check { display: flex !important; grid-auto-flow: column; gap: 8px; align-items: center; }
+.ed-add select { min-height: 42px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; }
+.ed-frame { width: 100%; height: 480px; border: 1px solid var(--border-strong); border-radius: 14px; background: #fff; }
+
+/* =========================================================
+   PREMIUM THEME 3.1 — слой оформления
+   Тёмная: глубокий тёмно-синий, чуть тёмно-фиолетового, тонкое золото.
+   Светлая: нейтральная, чуть тёмно-фиолетового, тонкое золото.
+   ========================================================= */
+
+:root {
+  --bg: #f6f5f9;
+  --surface: #ffffff;
+  --surface-soft: #faf9fc;
+  --surface-hover: #f1eef6;
+  --border: #e7e3ee;
+  --border-strong: #d9d2e4;
+  --purple: #2e1b4d;
+  --purple-soft: #f0ebf7;
+  --purple-line: #cdbfdf;
+  --gold: #a8864a;
+  --gold-text: #7b5f2c;
+  --gold-hair: rgba(168, 134, 74, .42);
+  --gold-hair-soft: rgba(168, 134, 74, .22);
+  --shadow-sm: 0 1px 2px rgba(30, 18, 52, .04), 0 4px 14px rgba(30, 18, 52, .035);
+  --shadow-md: 0 14px 38px rgba(30, 18, 52, .08);
+}
+
+body.dark {
+  --bg: #050b1b;
+  --surface: #09142a;
+  --surface-soft: #0c1a34;
+  --surface-hover: #112243;
+  --text: #edf1fa;
+  --text-secondary: #b7c2db;
+  --text-muted: #8c98b6;
+  --border: #14234a;
+  --border-strong: #1f3262;
+  --purple: #bba5e8;
+  --purple-soft: #161237;
+  --purple-line: #32295f;
+  --gold: #c8a869;
+  --gold-text: #d6bb82;
+  --gold-hair: rgba(200, 168, 105, .38);
+  --gold-hair-soft: rgba(200, 168, 105, .18);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .2);
+  --shadow-md: 0 16px 40px rgba(0, 0, 0, .38);
+}
+
+/* тончайшая линия сверху: фиолетовый + золото */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 2px;
+  z-index: 300;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--purple-line) 25%, var(--gold-hair) 50%, var(--purple-line) 75%, transparent);
+}
+
+::selection { background: rgba(60, 36, 110, .2); }
+body.dark ::selection { background: rgba(120, 96, 220, .38); }
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.page-heading h1 { letter-spacing: -.028em; }
+.eyebrow { color: var(--gold-text); letter-spacing: .14em; }
+
+/* карточки и панели: золотая волосяная линия по верхней грани */
+.project-card, .template-card, .media-item, .settings-content, .detail-card, .project-detail-card, .modal-card, .editor-panel, .history-item, .qr {
+  border-color: var(--border);
+  box-shadow: inset 0 1px 0 var(--gold-hair), var(--shadow-sm);
+}
+.project-card:hover, .template-card:hover, .media-item:hover {
+  border-color: var(--gold-hair);
+  box-shadow: inset 0 1px 0 var(--gold-hair), var(--shadow-md);
+}
+.modal-card { border-color: var(--gold-hair-soft); }
+
+/* кнопки */
+.primary-button, .media-upload-label {
+  background: var(--purple);
+  color: #fff;
+  border-color: var(--gold-hair);
+}
+.primary-button:hover, .media-upload-label:hover { background: #3d2766; border-color: var(--gold); }
+.secondary-button, .icon-button, #theme-toggle { border-color: var(--border-strong); }
+.secondary-button:hover, .icon-button:hover { border-color: var(--gold-hair); }
+
+/* навигация */
+.nav-item.active { background: var(--purple-soft); border-color: var(--purple-line); }
+.nav-item.active::before { background: var(--gold); }
+.brand-mark { border-color: var(--gold-hair); }
+
+/* ---------- тёмная тема: переопределяем жёсткие цвета ---------- */
+body.dark .topbar { background: rgba(5, 11, 27, .88); border-bottom-color: var(--border); }
+body.dark .sidebar { background: #040a18; border-right-color: var(--gold-hair-soft); }
+body.dark .workspace-switcher, body.dark .settings-sidebar, body.dark .settings-menu { background: var(--surface); border-color: var(--border); }
+body.dark .brand-mark { color: #efe9fb; background: #140f30; border-color: var(--gold-hair); }
+body.dark .nav-item.active, body.dark .settings-tab.active { color: #ddd2f6; background: #17123a; border-color: var(--purple-line); }
+body.dark .nav-item.active::before { background: var(--gold); }
+body.dark .welcome-banner { background: linear-gradient(135deg, #050b1b 0%, #0b1534 58%, #17113a 100%); border-color: var(--gold-hair-soft); }
+body.dark .primary-button, body.dark .media-upload-label { background: #2a1c55; border-color: var(--gold-hair); color: #fff; }
+body.dark .primary-button:hover, body.dark .media-upload-label:hover { background: #372670; border-color: var(--gold); }
+body.dark .secondary-button, body.dark .icon-button, body.dark #theme-toggle { background: var(--surface-soft); border-color: var(--border-strong); }
+body.dark .project-cover { border-bottom-color: var(--border-strong); }
+body.dark .cover-1 { background: linear-gradient(135deg, #050b1b, #141a45); }
+body.dark .cover-2 { background: linear-gradient(135deg, #07122a, #1b1b4a); }
+body.dark .cover-3 { background: linear-gradient(135deg, #050d22, #101c44); }
+body.dark .cover-4 { background: linear-gradient(135deg, #0a1432, #261c58); }
+body.dark .tone-dark { background: #0f1a36; }
+body.dark .preview-line.long { background: #1b2a4f; }
+body.dark .theme-option { background: var(--surface); border-color: var(--border); }
+body.dark .theme-option.active { border-color: var(--gold-hair); }
+body.dark input, body.dark select, body.dark textarea, body.dark #project-search, body.dark #project-filter, body.dark #workspace-name-input { background: var(--surface-soft); border-color: var(--border-strong); }
+body.dark input::placeholder, body.dark textarea::placeholder { color: #7f8bab; }
+body.dark .empty-state, body.dark #projects-empty, body.dark #media-empty { background: var(--surface); border-color: var(--gold-hair-soft); }
+body.dark .toast, body.dark #toast { background: #131038; border-color: var(--gold-hair); }
+body.dark .ed-chip.active { background: #2a1c55; color: #fff; border-color: var(--gold-hair); }
+body.dark .ed-chip { background: var(--surface-soft); }
+.ed-chip.active { border-color: var(--gold-hair); }
+body.dark .workspace-avatar { background: #2a1c55; color: #efe9fb; border: 1px solid var(--gold-hair); }
+.welcome-banner { background: linear-gradient(135deg, #090714 0%, #130d26 62%, #1d1238 100%); }
+
+/* ---------- Экспорт и выбор страниц (этап 3) ---------- */
+.ed-sub { margin: 22px 0 12px; font-size: 16px; }
+.ed-navopt { margin-top: 4px; font-size: 14px; color: var(--text-secondary); }
+.ed-pick { margin-top: 8px; width: 100%; min-height: 40px; padding: 0 12px; border: 1px dashed var(--gold-hair); border-radius: 12px; background: var(--surface); color: var(--text-secondary); font: inherit; }
+
+/* Редактор на узких экранах: ничего не вылезает за край */
+.editor-panel, .ed-blocks, .ed-block, .ed-form { min-width: 0; max-width: 100%; }
+.ed-blocks { grid-template-columns: minmax(0, 1fr); }
+.ed-block > header { flex-wrap: wrap; }
+.ed-block > header > div:first-child { min-width: 0; flex: 1 1 140px; }
+.ed-block header small { max-width: 100%; }

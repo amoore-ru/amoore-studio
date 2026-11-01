@@ -25,6 +25,14 @@ let toastTimer = null;
 let dbPromise = null;
 let mediaItems = [];
 let mediaSearch = "";
+let mediaUrls = [];
+const studioListeners = {};
+
+function emitStudioEvent(name, data) {
+  (studioListeners[name] || []).forEach(fn => {
+    try { fn(data); } catch (error) { console.error("Ошибка обработчика", name, error); }
+  });
+}
 
 /* -------------------- HELPERS -------------------- */
 
@@ -35,6 +43,12 @@ function readJSON(key, fallback) {
     return parsed ?? fallback;
   } catch (error) {
     console.error("Ошибка чтения:", key, error);
+    try {
+      localStorage.setItem(`${key}-corrupted-${Date.now()}`, localStorage.getItem(key) || "");
+      setTimeout(() => toast("Данные повреждены. Исходная копия сохранена, ничего не удалено."), 500);
+    } catch (copyError) {
+      console.error("Не удалось сохранить копию повреждённых данных", copyError);
+    }
     return fallback;
   }
 }
@@ -96,7 +110,9 @@ function confirmAction(message) {
 }
 
 function saveProjects() {
-  return writeJSON(KEYS.projects, projects);
+  const ok = writeJSON(KEYS.projects, projects);
+  if (ok) emitStudioEvent("projects:saved");
+  return ok;
 }
 
 /* -------------------- THEME -------------------- */
@@ -528,6 +544,7 @@ function openProject(id) {
 
   showView("project-detail");
   renderProjectDetailActions(project);
+  emitStudioEvent("project:opened", { id });
 }
 
 function renderProjectDetailActions(project) {
@@ -709,9 +726,15 @@ async function mediaTransaction(mode, operation) {
     const store = transaction.objectStore(IMAGE_STORE);
     const request = operation(store);
 
-    request.onsuccess = () => resolve(request.result);
+    let result;
+    request.onsuccess = () => {
+      result = request.result;
+      if (mode === "readonly") resolve(result);
+    };
     request.onerror = () => reject(request.error);
+    transaction.oncomplete = () => resolve(result);
     transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error || new Error("Транзакция отменена"));
   });
 }
 
@@ -742,10 +765,19 @@ async function refreshMedia() {
   }
 }
 
+function trackObjectUrl(blob) {
+  const url = URL.createObjectURL(blob);
+  mediaUrls.push(url);
+  return url;
+}
+
 function renderMedia() {
   const grid = $("#media-grid");
   const empty = $("#media-empty");
   if (!grid || !empty) return;
+
+  mediaUrls.forEach(url => URL.revokeObjectURL(url));
+  mediaUrls = [];
 
   const filtered = mediaItems.filter(item =>
     item.name.toLowerCase().includes(mediaSearch.toLowerCase())
@@ -759,7 +791,7 @@ function renderMedia() {
       <button class="media-preview-button" type="button"
         data-media-preview="${escapeHTML(item.id)}"
         aria-label="Просмотреть ${escapeHTML(item.name)}">
-        <img src="${URL.createObjectURL(item.blob)}" alt="${escapeHTML(item.name)}">
+        <img src="${trackObjectUrl(item.blob)}" alt="${escapeHTML(item.name)}">
       </button>
       <div class="media-item-info">
         <span title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</span>
@@ -911,15 +943,75 @@ function initKeyboard() {
 /* -------------------- START -------------------- */
 
 function validateProjects() {
-  if (!Array.isArray(projects)) projects = [];
+  const isValid = project =>
+    project && typeof project === "object" && !Array.isArray(project) &&
+    project.id !== undefined && typeof project.name === "string";
 
-  projects = projects.filter(project =>
-    project &&
-    typeof project === "object" &&
-    project.id !== undefined &&
-    typeof project.name === "string"
-  );
+  const broken = [];
+
+  if (!Array.isArray(projects)) {
+    broken.push(projects);
+    projects = [];
+  } else {
+    const good = projects.filter(isValid);
+    broken.push(...projects.filter(project => !isValid(project)));
+    projects = good;
+  }
+
+  if (broken.length) {
+    const list = readJSON("amoore-studio-quarantine", []);
+    list.push({ at: new Date().toISOString(), reason: "проверка при запуске", items: broken });
+    writeJSON("amoore-studio-quarantine", list);
+    toast(`Найдены повреждённые записи: ${broken.length}. Они сохранены, см. Настройки → Резервные копии.`);
+  }
 }
+
+window.AmooreStudio = Object.freeze({
+  version: "3.0-stage3",
+  on(name, fn) { (studioListeners[name] ||= []).push(fn); },
+  emit: emitStudioEvent,
+  toast,
+  confirm: confirmAction,
+  escapeHTML,
+  uid,
+  getProjects: () => structuredClone(projects),
+  setProjects(list) {
+    if (!Array.isArray(list)) throw new TypeError("Ожидался список проектов");
+    projects = list;
+    if (!saveProjects()) return false;
+    renderProjects();
+    updateCounters();
+    return true;
+  },
+  reloadFromStorage() {
+    projects = readJSON(KEYS.projects, []);
+    validateProjects();
+    renderProjects();
+    updateCounters();
+  },
+  getProject(id) {
+    const project = projects.find(item => String(item.id) === String(id));
+    return project ? structuredClone(project) : null;
+  },
+  updateProject(id, mutate) {
+    const index = projects.findIndex(item => String(item.id) === String(id));
+    if (index < 0) return false;
+    const previous = projects[index];
+    const next = structuredClone(previous);
+    mutate(next);
+    next.updatedAt = new Date().toISOString();
+    projects[index] = next;
+    if (!saveProjects()) {
+      projects[index] = previous;
+      return false;
+    }
+    return true;
+  },
+  getWorkspace: () => localStorage.getItem(KEYS.workspace) || "",
+  getAllMedia,
+  putMedia,
+  refreshMedia
+});
 
 function initApp() {
   validateProjects();
@@ -937,7 +1029,7 @@ function initApp() {
   renderTemplates();
   refreshMedia();
 
-  console.info("amoore Studio 2.0 initialized");
+  console.info("amoore Studio 3.0 (этап 1) initialized");
 }
 
 if (document.readyState === "loading") {
