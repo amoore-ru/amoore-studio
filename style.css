@@ -2264,3 +2264,13 @@ body.dark .workspace-avatar { background: #2a1c55; color: #efe9fb; border: 1px s
 .sc-insp label { display: grid; gap: 4px; font-size: 13px; color: var(--text-secondary); flex: 1 1 220px; }
 .sc-insp input, .sc-insp select { min-height: 42px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; max-width: 100%; }
 .secondary-button[aria-pressed="true"] { border-color: var(--gold-hair); }
+
+/* ---------- Публикация на GitHub (этап 6) ---------- */
+.ed-form input[type="password"] { width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; }
+.gh-help { margin: 0 0 14px; color: var(--text-secondary); font-size: 14px; }
+.gh-help summary { cursor: pointer; color: var(--gold-text); font-weight: 600; }
+.gh-help ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.gh-log { min-height: 24px; margin-top: 6px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-soft); color: var(--text-secondary); font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+.gh-log:empty { display: none; }
+.gh-log.err { border-color: #b4483a; color: #e8a59b; }
+.gh-log a { color: var(--gold-text); }

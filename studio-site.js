@@ -38,7 +38,7 @@
   }
 
   /* ---------- нормализация и сборка проекта ---------- */
-  function normalize(entries) {
+  function normalize(entries, keepRoot) {
     const skipped = []; let list = [];
     for (const e of entries) {
       const path = String(e.path).replace(/\\/g, "/").replace(/^\.?\/+/, "");
@@ -47,11 +47,11 @@
       if (seg[0] === "__MACOSX" || seg.some(s => s.startsWith("."))) continue; // служебное: .DS_Store, .git и т.п.
       list.push({ path, bytes: e.bytes });
     }
-    if (list.length && list.every(e => e.path.includes("/") && e.path.split("/")[0] === list[0].path.split("/")[0])) { const root = list[0].path.split("/")[0] + "/"; list = list.map(e => ({ path: e.path.slice(root.length), bytes: e.bytes })); }
+    if (!keepRoot && list.length && list.every(e => e.path.includes("/") && e.path.split("/")[0] === list[0].path.split("/")[0])) { const root = list[0].path.split("/")[0] + "/"; list = list.map(e => ({ path: e.path.slice(root.length), bytes: e.bytes })); }
     return { list, skipped };
   }
-  function buildProject(entries, newId, now) {
-    const { list, skipped } = normalize(entries), dec = new TextDecoder("utf-8");
+  function buildProject(entries, newId, now, opts) {
+    const { list, skipped } = normalize(entries, opts && opts.keepRoot), dec = new TextDecoder("utf-8");
     if (list.length > MAX_FILES) throw new Error("В сайте слишком много файлов (больше " + MAX_FILES + ")");
     const files = {}, assets = [], seen = new Set();
     for (const e of list) {
@@ -88,7 +88,8 @@
     return /<\/body>/i.test(h) ? h.replace(/<\/body>/i, () => tail + "</body>") : h + tail;
   }
 
-  const api = { classify, readZip, normalize, buildProject, previewDoc, resolve, MAX_TEXT };
+  const imageType = p => IMG[ext(p)] || "";
+  const api = { classify, readZip, normalize, buildProject, previewDoc, resolve, MAX_TEXT, imageType };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   /* ---------- браузерная часть ---------- */
@@ -237,19 +238,21 @@
     if (!host) { host = document.createElement("section"); host.id = "studio-site"; host.className = "editor-panel"; host.addEventListener("click", onClick); host.addEventListener("input", onInput); host.addEventListener("change", onInput);
       host.addEventListener("keydown", e => { if (e.target.id === "sc-text" && e.key === "Tab") { e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText("  ", s, t.selectionEnd, "end"); onInput({ target: t }); } });
       host.addEventListener("scroll", e => { if (e.target.id === "sc-text") $("#sc-gutter").scrollTop = e.target.scrollTop; }, true); }
-    view.appendChild(host); render();
+    view.appendChild(host); render(); S.emit("site:ready", { id: cur.id });
   }
 
+  async function commitImport(res) {
+    const put = [];
+    try { for (const a of res.assets) { await S.putMedia({ id: a.id, name: a.path, type: a.type, size: a.size, blob: new Blob([a.bytes], { type: a.type }), createdAt: new Date().toISOString(), projectId: res.project.id, path: a.path }); put.push(a.id); } }
+    catch (er) { for (const id of put) await S.removeMedia(id).catch(() => {}); throw er; }
+    if (!S.setProjects(S.getProjects().concat([res.project]))) { for (const id of put) await S.removeMedia(id).catch(() => {}); throw new Error("Не удалось сохранить проект (мало места в браузере)"); }
+    S.toast(`Сайт импортирован: файлов ${Object.keys(res.project.site.files).length}, изображений ${res.assets.length}`);
+    if (res.skipped.length) alert("Эти файлы не импортированы:\n• " + res.skipped.map(s => `${s.path} (${s.why})`).join("\n• "));
+    S.openProject(res.project.id);
+  }
   async function importFiles(entries) {
-    try {
-      const res = buildProject(entries, S.uid, Date.now()), put = [];
-      try { for (const a of res.assets) { await S.putMedia({ id: a.id, name: a.path, type: a.type, size: a.size, blob: new Blob([a.bytes], { type: a.type }), createdAt: new Date().toISOString(), projectId: res.project.id, path: a.path }); put.push(a.id); } }
-      catch (er) { for (const id of put) await S.removeMedia(id).catch(() => {}); throw er; }
-      if (!S.setProjects(S.getProjects().concat([res.project]))) { for (const id of put) await S.removeMedia(id).catch(() => {}); throw new Error("Не удалось сохранить проект (мало места в браузере)"); }
-      S.toast(`Сайт импортирован: файлов ${Object.keys(res.project.site.files).length}, изображений ${res.assets.length}`);
-      if (res.skipped.length) alert("Эти файлы не импортированы:\n• " + res.skipped.map(s => `${s.path} (${s.why})`).join("\n• "));
-      S.openProject(res.project.id);
-    } catch (er) { console.error(er); alert("Импорт отменён: " + er.message); }
+    try { await commitImport(buildProject(entries, S.uid, Date.now())); }
+    catch (er) { console.error(er); alert("Импорт отменён: " + er.message); }
   }
   async function fromZip(f) { try { await importFiles(await readZip(new Uint8Array(await f.arrayBuffer()))); } catch (er) { console.error(er); alert("Импорт отменён: " + er.message); } }
   async function fromFolder(list) { const entries = []; for (const f of list) entries.push({ path: f.webkitRelativePath || f.name, bytes: new Uint8Array(await f.arrayBuffer()) }); await importFiles(entries); }
@@ -274,6 +277,7 @@
     if (p && typeof cur.site.files[p] === "string" && /\.html?$/i.test(p)) { prevFile = p; lastScroll = 0; sel = null; const s2 = $("#sc-prevsel"); if (s2) s2.value = p; drawPreview(); renderInspector(); }
     else S.toast("Эта ссылка в предпросмотре не открывается");
   });
+  root.StudioSite = Object.assign({}, api, { flush, reopen: id => open(id), commitImport });
   S.on("project:opened", e => open(e.id));
   S.on("project:deleted", async ({ project }) => { // удаляем картинки сайта, если ими не пользуется другой проект
     if (!project || !project.site || !project.site.assets) return;
