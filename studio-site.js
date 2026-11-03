@@ -259,9 +259,19 @@
 
   function mountImport() {
     const btn = $("#new-project-button"); if (!btn || $("#import-zip")) return;
-    const mk = (id, label, attrs) => { const w = document.createElement("span"); w.innerHTML = `<label class="secondary-button" for="${id}" style="cursor:pointer">${label}</label><input type="file" id="${id}" hidden ${attrs}>`; return w; };
-    const z = mk("import-zip", "Импорт ZIP", 'accept=".zip,application/zip"'), d = mk("import-dir", "Импорт папки", "webkitdirectory multiple");
-    const box = document.createElement("div"); box.className = "backup-row"; box.style.margin = "0"; const parent = btn.parentElement; box.append(z, d, btn); parent.appendChild(box);
+    const mk = (id, label, attrs) => {
+      const w = document.createElement("span");
+      w.className = "import-btn-wrap";
+      w.innerHTML = `<label class="secondary-button" for="${id}" style="cursor:pointer">${label}</label><input type="file" id="${id}" hidden ${attrs}>`;
+      return w;
+    };
+    const z = mk("import-zip", "Импорт ZIP", 'accept=".zip,application/zip"');
+    const d = mk("import-dir", "Импорт папки", "webkitdirectory multiple");
+    const box = document.createElement("div");
+    box.className = "page-heading-actions";
+    const parent = btn.parentElement;
+    box.append(z, d, btn);
+    parent.appendChild(box);
     $("#import-zip").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) fromZip(f); };
     $("#import-dir").onchange = e => { const l = [...e.target.files]; e.target.value = ""; if (l.length) fromFolder(l); };
   }

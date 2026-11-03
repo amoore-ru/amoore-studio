@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 
 <body>
@@ -58,30 +58,28 @@
 
       <div class="sidebar-label">Рабочая область</div>
 
-      <nav class="sidebar-nav">
+      <nav class="sidebar-nav" aria-label="Основная навигация">
         <button class="nav-item active" data-view="projects" type="button">
-          <span class="nav-icon">▦</span>
-          <span>Проекты</span>
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span class="nav-label">Проекты</span>
           <span class="nav-count" id="project-count">0</span>
         </button>
 
         <button class="nav-item" data-view="templates" type="button">
-          <span class="nav-icon">▤</span>
-          <span>Шаблоны</span>
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span class="nav-label">Шаблоны</span>
         </button>
 
         <button class="nav-item" data-view="media" type="button">
-          <span class="nav-icon">▧</span>
-          <span>Медиатека</span>
+          <span class="nav-icon" aria-hidden="true">▧</span>
+          <span class="nav-label">Медиатека</span>
         </button>
-      </nav>
 
-      <div class="sidebar-label" style="margin-top: 30px;">Пространство</div>
+        <span class="sidebar-nav-divider" aria-hidden="true"></span>
 
-      <nav class="sidebar-nav">
         <button class="nav-item" data-view="settings" type="button">
-          <span class="nav-icon">⚙</span>
-          <span>Настройки</span>
+          <span class="nav-icon" aria-hidden="true">⚙</span>
+          <span class="nav-label">Настройки</span>
         </button>
       </nav>
 
@@ -387,16 +385,16 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js"></script>
-  <script src="studio-motion.js"></script>
-  <script src="studio-data.js"></script>
-  <script src="studio-blocks.js"></script>
-  <script src="studio-templates.js"></script>
-  <script src="studio-export.js"></script>
-  <script src="studio-visual.js"></script>
-  <script src="studio-site.js"></script>
-  <script src="studio-github.js"></script>
-  <script src="studio-publish.js"></script>
-  <script src="studio-editor.js"></script>
+  <script src="app.js?v=12"></script>
+  <script src="studio-motion.js?v=12"></script>
+  <script src="studio-data.js?v=12"></script>
+  <script src="studio-blocks.js?v=12"></script>
+  <script src="studio-templates.js?v=12"></script>
+  <script src="studio-export.js?v=12"></script>
+  <script src="studio-visual.js?v=12"></script>
+  <script src="studio-site.js?v=12"></script>
+  <script src="studio-github.js?v=12"></script>
+  <script src="studio-publish.js?v=12"></script>
+  <script src="studio-editor.js?v=12"></script>
 </body>
 </html>

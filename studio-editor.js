@@ -16,7 +16,8 @@
     if (!cur || !dirty) return;
     const pages = structuredClone(cur.pages);
     const settings = structuredClone(cur.settings || {});
-    const ok = S.updateProject(cur.id, p => { p.pages = pages; p.settings = settings; });
+    const versions = structuredClone(cur.versions || []);
+    const ok = S.updateProject(cur.id, p => { p.pages = pages; p.settings = settings; p.versions = versions; });
     dirty = !ok; setState(ok ? "Сохранено" : "Ошибка сохранения: проверьте место в браузере");
     if (!ok) S.toast("Не удалось сохранить страницы");
   }
@@ -35,7 +36,7 @@
     const img = id => dataUrls.get(id) || "";
     fr.setAttribute("sandbox", siteMode ? "allow-scripts" : "");
     const nav = cur.settings.nav ? cur.pages.map(p => ({ title: p.title, href: X.fileName(p), current: p.id === pg.id })) : null;
-    fr.srcdoc = siteMode ? X.siteDoc(cur, img) : B.pageHTML(pg, cur.name, img, { nav });
+    fr.srcdoc = siteMode ? X.siteDoc(cur, img) : B.pageHTML(pg, cur.name, img, { nav, settings: cur.settings });
   }
 
   function summary(b) { const d = b.data; const v = d.title || d.text || d.body || d.items || d.email || d.buttonText || ""; return String(v).replace(/\s+/g, " ").slice(0, 48); }
@@ -53,6 +54,9 @@
   function render() {
     if (!host || !cur) return;
     const pg = page();
+    const versionOpts = (cur.versions || []).length
+      ? (cur.versions || []).map(v => `<option value="${esc(v.id)}">${esc(v.label)} · ${esc(new Date(v.at).toLocaleString("ru-RU"))}</option>`).join("")
+      : "<option value=\"\">Нет сохранённых версий</option>";
     host.innerHTML = `
       <div class="ed-head"><h2>Страницы сайта</h2><span class="ed-state" id="ed-state">${dirty ? "Сохранение…" : "Сохранено"}</span></div>
       <div class="ed-pages">${cur.pages.map(p => `<button type="button" class="ed-chip${p.id === pageId ? " active" : ""}" data-act="page" data-id="${p.id}">${esc(p.title)}</button>`).join("")}<button type="button" class="ed-chip add" data-act="page-add">+ Страница</button></div>
@@ -69,9 +73,41 @@
       <div class="ed-add"><select id="ed-type" aria-label="Тип блока">${Object.entries(B.TYPES).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join("")}</select><button class="primary-button" type="button" data-act="block-add">Добавить блок</button></div>
       <div class="ed-add"><button class="secondary-button" type="button" data-act="preview">${preview && !siteMode ? "Скрыть предпросмотр" : "Предпросмотр страницы"}</button><button class="secondary-button" type="button" data-act="preview-site">${preview && siteMode ? "Скрыть предпросмотр" : "Предпросмотр сайта"}</button></div>
       <iframe id="ed-frame" class="ed-frame" sandbox="${siteMode ? "allow-scripts" : ""}" title="Предпросмотр"${preview ? "" : " hidden"}></iframe>
+      <h2 class="ed-sub">Оформление сайта</h2>
+      <div class="ed-design">
+        <label>Основной цвет<input type="color" id="ed-primary" value="${esc(cur.settings.primary || "#35204f")}"></label>
+        <label>Акцент<input type="color" id="ed-accent" value="${esc(cur.settings.accent || "#a88a4d")}"></label>
+        <label>Текст<input type="color" id="ed-text" value="${esc(cur.settings.text || "#1b1722")}"></label>
+        <label>Фон<input type="color" id="ed-bg" value="${esc(cur.settings.bg || "#ffffff")}"></label>
+        <label>Шрифт<select id="ed-font">
+          <option value="system"${(cur.settings.font || "system") === "system" ? " selected" : ""}>Системный</option>
+          <option value="dm"${cur.settings.font === "dm" ? " selected" : ""}>DM Sans</option>
+          <option value="manrope"${cur.settings.font === "manrope" ? " selected" : ""}>Manrope</option>
+          <option value="serif"${cur.settings.font === "serif" ? " selected" : ""}>Антиква</option>
+        </select></label>
+      </div>
+      <label class="ed-check ed-navopt"><input type="checkbox" id="ed-nav"${cur.settings.nav ? " checked" : ""}> Меню навигации на всех страницах сайта</label>
+      <div class="ed-design ed-design-wide">
+        <label>Название в шапке<input type="text" id="ed-header-brand" maxlength="60" placeholder="Как в меню" value="${esc(cur.settings.headerBrand || "")}"></label>
+        <label>Текст общего подвала<input type="text" id="ed-footer-text" maxlength="120" placeholder="© Название сайта" value="${esc(cur.settings.footerText || "")}"></label>
+        <label class="ed-span-2">Ссылки подвала (Название | адрес, по строке)<textarea id="ed-footer-links" rows="3" placeholder="Контакты | contacts.html">${esc(cur.settings.footerLinks || "")}</textarea></label>
+      </div>
+      <details class="ed-advanced"><summary>Свой CSS</summary>
+        <textarea id="ed-custom-css" rows="6" placeholder="/* Дополнительные стили сайта */">${esc(cur.settings.customCss || "")}</textarea>
+      </details>
+      <details class="ed-advanced"><summary>Свой JS (в конец страниц)</summary>
+        <textarea id="ed-custom-js" rows="5" placeholder="// Не используйте для хранения секретов">${esc(cur.settings.customJs || "")}</textarea>
+      </details>
+
+      <h2 class="ed-sub">Версии проекта</h2>
+      <div class="ed-add">
+        <button class="secondary-button" type="button" data-act="ver-save">Сохранить версию</button>
+        <select id="ed-versions" aria-label="Версии">${versionOpts}</select>
+        <button class="ghost-button" type="button" data-act="ver-restore" ${(cur.versions || []).length ? "" : "disabled"}>Восстановить</button>
+      </div>
+
       <h2 class="ed-sub">Экспорт</h2>
-      <div class="ed-add"><button class="primary-button" type="button" data-act="export-page">Скачать страницу (HTML)</button><button class="primary-button" type="button" data-act="export-zip">Скачать сайт (ZIP)</button></div>
-      <label class="ed-check ed-navopt"><input type="checkbox" id="ed-nav"${cur.settings.nav ? " checked" : ""}> Меню навигации на всех страницах сайта</label>`;
+      <div class="ed-add"><button class="primary-button" type="button" data-act="export-page">Скачать страницу (HTML)</button><button class="primary-button" type="button" data-act="export-zip">Скачать сайт (ZIP)</button></div>`;
     if (preview) drawPreview();
   }
 
@@ -98,6 +134,40 @@
     if (act === "preview-site") { preview = siteMode ? !preview : true; siteMode = true; return render(); }
     if (act === "export-page") { flush(); return X.downloadPage(cur, pg); }
     if (act === "export-zip") { flush(); return X.downloadSite(cur); }
+    if (act === "ver-save") {
+      flush();
+      if (!Array.isArray(cur.versions)) cur.versions = [];
+      const label = (prompt("Название версии", "Версия " + (cur.versions.length + 1)) || "").trim();
+      if (!label) return;
+      cur.versions.unshift({
+        id: S.uid(),
+        at: new Date().toISOString(),
+        label,
+        pages: structuredClone(cur.pages),
+        settings: structuredClone(cur.settings || {})
+      });
+      cur.versions = cur.versions.slice(0, 15);
+      dirty = true; changed(); flush(); return render();
+    }
+    if (act === "ver-restore") {
+      const sel = $("#ed-versions", host);
+      if (!sel || !sel.value) return;
+      const ver = (cur.versions || []).find(v => v.id === sel.value);
+      if (!ver || !Array.isArray(ver.pages)) return S.toast("Версия не найдена");
+      if (!S.confirm("Восстановить версию «" + ver.label + "»? Текущее состояние можно сохранить как версию заранее.")) return;
+      // auto snapshot before restore
+      if (!Array.isArray(cur.versions)) cur.versions = [];
+      cur.versions.unshift({
+        id: S.uid(), at: new Date().toISOString(), label: "Перед восстановлением",
+        pages: structuredClone(cur.pages), settings: structuredClone(cur.settings || {})
+      });
+      cur.versions = cur.versions.slice(0, 15);
+      cur.pages = structuredClone(ver.pages);
+      cur.settings = structuredClone(ver.settings || {});
+      pageId = cur.pages[0] ? cur.pages[0].id : null;
+      openId = null;
+      dirty = true; changed(); flush(); return render();
+    }
     if (idx < 0) return;
     if (act === "edit") { openId = openId === bid ? null : bid; return render(); }
     if (act === "up" || act === "down") { if (B.move(pg.blocks, idx, act === "up" ? -1 : 1)) { changed(); render(); } return; }
@@ -106,7 +176,17 @@
   }
 
   function onInput(e) {
-    if (e.target.id === "ed-nav") { cur.settings.nav = e.target.checked; changed(); return; }
+    if (e.target.id === "ed-nav") { cur.settings.nav = e.target.checked; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-header-brand") { cur.settings.headerBrand = e.target.value; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-footer-text") { cur.settings.footerText = e.target.value; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-footer-links") { cur.settings.footerLinks = e.target.value; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-primary") { cur.settings.primary = e.target.value; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-accent") { cur.settings.accent = e.target.value; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-text") { cur.settings.text = e.target.value; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-bg") { cur.settings.bg = e.target.value; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-font") { cur.settings.font = e.target.value; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-custom-css") { cur.settings.customCss = e.target.value; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-custom-js") { cur.settings.customJs = e.target.value; changed(); return; }
     const pk = e.target.closest("[data-pick]");
     if (pk) {
       if (!pk.value) return;
@@ -133,6 +213,7 @@
     if (!Array.isArray(project.pages)) project.pages = [];
     if (!project.pages.length) { project.pages.push({ id: S.uid(), title: "Главная", slug: "index", blocks: [] }); dirty = true; }
     if (!project.settings || typeof project.settings !== "object") project.settings = {};
+    if (!Array.isArray(project.versions)) project.versions = [];
     cur = project; pageId = cur.pages[0].id; openId = null; preview = false; siteMode = false;
     try { media = await S.getAllMedia(); } catch (e) { media = []; }
     const view = $("#view-project-detail"); if (!view) return;

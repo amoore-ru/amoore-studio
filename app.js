@@ -492,6 +492,7 @@ function duplicateProject(id) {
   copy.createdAt = new Date().toISOString();
   copy.updatedAt = new Date().toISOString();
   if (copy.publish) delete copy.publish; // копия не привязана к GitHub оригинала
+  copy.versions = []; // версии оригинала не копируем
 
   // новые id у страниц и блоков, чтобы не пересекаться
   if (Array.isArray(copy.pages)) {
@@ -1008,7 +1009,7 @@ function validateProjects() {
 }
 
 window.AmooreStudio = Object.freeze({
-  version: "3.0-stage3",
+  version: "3.0-stage5",
   on(name, fn) { (studioListeners[name] ||= []).push(fn); },
   emit: emitStudioEvent,
   toast,
@@ -1072,7 +1073,7 @@ function initApp() {
   renderTemplates();
   refreshMedia();
 
-  console.info("amoore Studio 3.0 (этап 3 — шаблоны) initialized");
+  console.info("amoore Studio 3.0 (этап 4–5 — дизайн и версии) initialized");
 }
 
 if (document.readyState === "loading") {

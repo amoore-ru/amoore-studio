@@ -75,24 +75,28 @@
     const nav = project.settings && project.settings.nav ? pages.map(p => ({ title: p.title, href: fileName(p), slug: p.slug })) : null;
     const pageFiles = [];
     pages.forEach((p, i) => {
-      const html = B.pageHTML(p, project.name, id => map.get(id) || "", { cssHref: "assets/styles.css", nav: nav && nav.map(n => Object.assign({}, n, { current: n.slug === p.slug })) });
+      const html = B.pageHTML(p, project.name, id => map.get(id) || "", { cssHref: "assets/styles.css", settings: project.settings, nav: nav && nav.map(n => Object.assign({}, n, { current: n.slug === p.slug })) });
       pageFiles.push({ name: fileName(p), data: enc(html) });
       if (!hasIndex && i === 0) pageFiles.push({ name: "index.html", data: enc(html) }); // у сайта всегда есть index.html
     });
     const names = new Set(pageFiles.map(f => f.name)), brokenLinks = [];
     pages.forEach(p => (p.blocks || []).forEach(b => blockLinks(b).forEach(l => { const m = pageLink.exec(String(l || "").trim()); if (m && !names.has(m[1].toLowerCase() + ".html")) brokenLinks.push({ page: p.title, link: l }); })));
-    const files = pageFiles.concat([{ name: "assets/styles.css", data: enc(B.CSS) }], imgFiles);
+    const cssText = B.fullCSS ? B.fullCSS(project.settings) : B.CSS;
+    const files = pageFiles.concat([{ name: "assets/styles.css", data: enc(cssText) }], imgFiles);
     return { files, warnings: { missingImages, brokenLinks }, pages: pages.length, images: imgFiles.length };
   }
 
   // Предпросмотр всего сайта одним документом: страницы переключаются скриптом, внутри изолированного iframe.
   function siteDoc(project, img) {
-    const pages = project.pages || [], withNav = !!(project.settings && project.settings.nav);
-    const navFor = cur => B.navHTML(project.name, pages.map(p => ({ title: p.title, href: fileName(p), current: p === cur })));
-    const body = pages.map(p => `<div data-page="${B.esc(p.slug)}" hidden>${withNav ? navFor(p) : ""}${(p.blocks || []).map(b => B.blockHTML(b, img)).join("\n")}</div>`).join("\n");
+    const pages = project.pages || [], settings = project.settings || {}, withNav = !!settings.nav;
+    const brand = (typeof settings.headerBrand === "string" && settings.headerBrand.trim()) ? settings.headerBrand.trim() : project.name;
+    const foot = B.siteFooterHTML ? B.siteFooterHTML(settings) : "";
+    const navFor = cur => B.navHTML(brand, pages.map(p => ({ title: p.title, href: fileName(p), current: p === cur })));
+    const body = pages.map(p => `<div data-page="${B.esc(p.slug)}" hidden>${withNav ? navFor(p) : ""}${(p.blocks || []).map(b => B.blockHTML(b, img)).join("\n")}${foot}</div>`).join("\n");
     const first = JSON.stringify(pages[0] ? pages[0].slug : "").replace(/</g, "\\u003c");
     const script = `var FIRST=${first};function show(s){if(s==="index"&&!document.querySelector('[data-page="index"]'))s=FIRST;var f=false;document.querySelectorAll("[data-page]").forEach(function(d){var on=d.dataset.page===s;d.hidden=!on;if(on)f=true});if(!f)document.querySelector('[data-page="__missing"]').hidden=false;scrollTo(0,0)}document.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;var m=/^(?:\\.\\/)?([a-z0-9-]+)\\.html$/i.exec(a.getAttribute("href")||"");if(m){e.preventDefault();show(m[1].toLowerCase())}});show(FIRST);`;
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${B.esc(project.name)}</title><style>${B.CSS}</style></head><body>${body}<div data-page="__missing" hidden><section class="b b-text"><div class="in"><h2>Такой страницы нет в проекте</h2><p>Проверьте адрес ссылки.</p></div></section></div><script>${script}</script></body></html>`;
+    const css = B.fullCSS ? B.fullCSS(project.settings) : B.CSS;
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${B.esc(project.name)}</title><style>${css}</style></head><body>${body}<div data-page="__missing" hidden><section class="b b-text"><div class="in"><h2>Такой страницы нет в проекте</h2><p>Проверьте адрес ссылки.</p></div></section></div><script>${script}</script></body></html>`;
   }
 
   const api = { crc32, buildZip, buildSite, siteDoc, imageIds, imageName, fileName, blockLinks };
@@ -125,7 +129,7 @@
     try {
       const ids = imageIds([page]), map = new Map();
       for (const m of (await S.getAllMedia())) if (ids.has(m.id)) map.set(m.id, await toDataUrl(m.blob));
-      const html = B.pageHTML(page, project.name, id => map.get(id) || "");
+      const html = B.pageHTML(page, project.name, id => map.get(id) || "", { settings: project.settings });
       save(page.slug + ".html", new Blob([html], { type: "text/html" }));
       S.toast("Страница скачана одним файлом, картинки внутри");
     } catch (e) { console.error(e); S.toast("Не удалось скачать страницу"); }

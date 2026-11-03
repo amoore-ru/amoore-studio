@@ -152,8 +152,16 @@
     } catch (e) { console.error(e); alert("Импорт с GitHub не удался: " + e.message); } finally { busy = false; }
   }
   function mountImport() {
-    const dir = $("#import-dir"); if (!dir || $("#import-gh")) return; const box = dir.closest(".backup-row"); if (!box) return;
-    const b = document.createElement("button"); b.type = "button"; b.id = "import-gh"; b.className = "secondary-button"; b.textContent = "Импорт с GitHub"; b.onclick = importFromGithub; box.insertBefore(b, $("#new-project-button"));
+    const dir = $("#import-dir"); if (!dir || $("#import-gh")) return;
+    const box = dir.closest(".page-heading-actions") || dir.closest(".backup-row");
+    if (!box) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.id = "import-gh";
+    b.className = "secondary-button";
+    b.textContent = "Импорт с GitHub";
+    b.onclick = importFromGithub;
+    box.insertBefore(b, $("#new-project-button"));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountImport); else mountImport();
 })();

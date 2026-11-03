@@ -55,14 +55,75 @@
 
   function blockHTML(b, img) { const t = T[b && b.type]; return t ? t.html(b.data || {}, img || (() => "")) : ""; }
   const navHTML = (site, items) => `<nav class="site-nav"><div class="in"><b>${esc(site)}</b>${items.map(n => `<a href="${esc(n.href)}"${n.current ? ' aria-current="page"' : ""}>${esc(n.title)}</a>`).join("")}</div></nav>`;
-  // opts: { cssHref } — подключить стили файлом вместо встроенных; { nav:[{title,href,current}] } — меню сайта
-  function pageHTML(page, site, img, opts) {
-    opts = opts || {};
-    const css = opts.cssHref ? `<link rel="stylesheet" href="${esc(opts.cssHref)}">` : `<style>${CSS}</style>`;
-    const nav = opts.nav && opts.nav.length ? navHTML(site, opts.nav) : "";
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(page.title)}${site ? " — " + esc(site) : ""}</title>${css}</head><body>${nav}${(page.blocks || []).map(b => blockHTML(b, img)).join("\n")}</body></html>`;
+  // Общий подвал из settings (этап 4)
+  function siteFooterHTML(settings) {
+    const s = settings || {};
+    const text = typeof s.footerText === "string" ? s.footerText.trim() : "";
+    const linksRaw = typeof s.footerLinks === "string" ? s.footerLinks : "";
+    if (!text && !String(linksRaw).trim()) return "";
+    const linkParts = lines(linksRaw).map(c => `<a href="${esc(safeUrl(c.text))}">${esc(c.title)}</a>`).join(" ");
+    return `<footer class="b b-footer b-footer-global"><div class="in">${text ? `<p>${esc(text)}</p>` : ""}${linkParts}</div></footer>`;
+  }
+  // Палитра/шрифт из settings → CSS-переменные + переопределения базовых классов
+  const FONTS = {
+    system: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',
+    dm: '"DM Sans",system-ui,-apple-system,sans-serif',
+    manrope: '"Manrope",system-ui,-apple-system,sans-serif',
+    serif: 'Georgia,"Times New Roman",serif'
+  };
+  const isColor = c => typeof c === "string" && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(c.trim());
+  function themeCSS(settings) {
+    const s = settings || {};
+    const primary = isColor(s.primary) ? s.primary.trim() : "#35204f";
+    const accent = isColor(s.accent) ? s.accent.trim() : "#a88a4d";
+    const text = isColor(s.text) ? s.text.trim() : "#1b1722";
+    const bg = isColor(s.bg) ? s.bg.trim() : "#ffffff";
+    const font = FONTS[s.font] || FONTS.system;
+    const google = s.font === "dm"
+      ? '@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&display=swap");'
+      : s.font === "manrope"
+        ? '@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap");'
+        : "";
+    const custom = typeof s.customCss === "string" ? s.customCss : "";
+    // не даём ломать страницу через </style>
+    const safeCustom = custom.replace(/<\/style/gi, "<\\/style");
+    return `${google}
+:root{--c-primary:${primary};--c-accent:${accent};--c-text:${text};--c-bg:${bg};--font-body:${font}}
+body{font-family:var(--font-body);color:var(--c-text);background:var(--c-bg)}
+.btn{background:var(--c-primary);border-color:var(--c-accent)}
+.b-hero{background:var(--c-primary)}
+.b-features li{border-left-color:var(--c-accent)}
+.b-footer{background:color-mix(in srgb,var(--c-primary) 85%,#000);color:#cfc8d8}
+.b-footer a{color:var(--c-accent)}
+.site-nav{background:color-mix(in srgb,var(--c-primary) 90%,#000)}
+.site-nav a{color:var(--c-accent)}
+.site-nav a[aria-current]{border-bottom-color:var(--c-accent)}
+${safeCustom}`;
+  }
+  function fullCSS(settings) {
+    return CSS + "\n" + themeCSS(settings);
   }
 
-  const api = { TYPES: T, CSS, esc, safeUrl, lines, slugify, validSlug, uniqueSlug, newBlock, move, duplicate, blockHTML, pageHTML, navHTML };
+  // opts: { cssHref, nav, settings, cssInline }
+    function pageHTML(page, site, img, opts) {
+    opts = opts || {};
+    const settings = opts.settings || {};
+    const brand = (typeof settings.headerBrand === "string" && settings.headerBrand.trim())
+      ? settings.headerBrand.trim()
+      : site;
+    const themed = fullCSS(settings);
+    const css = opts.cssHref
+      ? `<link rel="stylesheet" href="${esc(opts.cssHref)}">`
+      : `<style>${themed}</style>`;
+    const nav = opts.nav && opts.nav.length ? navHTML(brand, opts.nav) : "";
+    const body = (page.blocks || []).map(b => blockHTML(b, img)).join("\n");
+    const footer = siteFooterHTML(settings);
+    const customJs = typeof settings.customJs === "string" && settings.customJs.trim()
+      ? `<script>${settings.customJs.replace(/<\/script/gi, "<\\/script")}</script>`
+      : "";
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(page.title)}${site ? " — " + esc(site) : ""}</title>${css}</head><body>${nav}${body}${footer}${customJs}</body></html>`;
+  }
+
+  const api = { TYPES: T, CSS, themeCSS, fullCSS, FONTS, esc, safeUrl, lines, slugify, validSlug, uniqueSlug, newBlock, move, duplicate, blockHTML, pageHTML, navHTML, siteFooterHTML };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.StudioBlocks = api;
 })(typeof window !== "undefined" ? window : globalThis);

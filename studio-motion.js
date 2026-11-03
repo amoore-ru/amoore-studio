@@ -1,5 +1,4 @@
-/* amoore Studio — Stage 2: Liquid Glass motion, fluid header, particles, performance
-   Без двойных слушателей, делегирование событий, уважение prefers-reduced-motion. */
+/* amoore Studio — Stage 2: Liquid Glass motion, fluid header, particles, performance */
 (function () {
   "use strict";
 
@@ -23,7 +22,6 @@
     };
   }
 
-  /* ---------- Cursor specular on project cards (delegation) ---------- */
   function initCursorGlow() {
     if (reduce) return;
     const onMove = rafThrottle((e) => {
@@ -39,7 +37,6 @@
     document.addEventListener("pointermove", onMove, { passive: true });
   }
 
-  /* ---------- Magnetic primary buttons (delegation, no double-bind) ---------- */
   function initMagnetic() {
     if (reduce) return;
     const STRENGTH = 10;
@@ -77,7 +74,8 @@
       active = btn;
       const k = (1 - dist / RADIUS) * STRENGTH;
       btn.classList.add("is-magnetic");
-      btn.style.transform = `translate3d(${((x / RADIUS) * k).toFixed(2)}px, ${((y / RADIUS) * k).toFixed(2)}px, 0)`;
+      btn.style.transform =
+        "translate3d(" + ((x / RADIUS) * k).toFixed(2) + "px, " + ((y / RADIUS) * k).toFixed(2) + "px, 0)";
     });
 
     const reset = () => {
@@ -92,7 +90,6 @@
     document.addEventListener("pointerup", reset, { passive: true });
   }
 
-  /* ---------- 3D parallax on welcome banner ---------- */
   function initParallax() {
     if (reduce) return;
     const banner = $(".welcome-banner");
@@ -101,7 +98,6 @@
 
     const onMove = rafThrottle((e) => {
       const r = banner.getBoundingClientRect();
-      // only while pointer is near the banner
       if (
         e.clientX < r.left - 20 ||
         e.clientX > r.right + 20 ||
@@ -114,7 +110,7 @@
       const px = (e.clientX - r.left) / Math.max(r.width, 1) - 0.5;
       const py = (e.clientY - r.top) / Math.max(r.height, 1) - 0.5;
       banner.style.transform =
-        `perspective(900px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 7).toFixed(2)}deg)`;
+        "perspective(900px) rotateX(" + (-py * 5).toFixed(2) + "deg) rotateY(" + (px * 7).toFixed(2) + "deg)";
     });
 
     const reset = () => {
@@ -125,13 +121,11 @@
     banner.addEventListener("pointerleave", reset, { passive: true });
   }
 
-  /* ---------- Background particles ---------- */
   let particleTimer = null;
   function initParticles() {
     const host = $("#bg-particles");
     if (!host || reduce) return;
     const count = Math.min(12, Math.max(5, Math.floor(window.innerWidth / 160)));
-    // skip rebuild if count unchanged and already filled
     if (host.childElementCount === count) return;
     host.innerHTML = "";
     const frag = document.createDocumentFragment();
@@ -143,10 +137,10 @@
       el.style.height = size + "px";
       el.style.left = Math.random() * 100 + "%";
       el.style.top = Math.random() * 100 + "%";
-      el.style.setProperty("--dx", (Math.random() * 70 - 35) + "px");
-      el.style.setProperty("--dy", (Math.random() * -60 - 8) + "px");
+      el.style.setProperty("--dx", Math.random() * 70 - 35 + "px");
+      el.style.setProperty("--dy", Math.random() * -60 - 8 + "px");
       el.style.animationDuration = 14 + Math.random() * 16 + "s";
-      el.style.animationDelay = (-Math.random() * 18) + "s";
+      el.style.animationDelay = -Math.random() * 18 + "s";
       frag.appendChild(el);
     }
     host.appendChild(frag);
@@ -157,7 +151,6 @@
     particleTimer = setTimeout(initParticles, 180);
   }
 
-  /* ---------- Pause off-screen animations ---------- */
   function initPauseOffscreen() {
     if (!("IntersectionObserver" in window) || reduce) return;
 
@@ -172,7 +165,7 @@
 
     const seen = new WeakSet();
     const watch = () => {
-      $$(".project-card, .template-card, .media-item, .bg-particle").forEach((el) => {
+      $$(".bg-particle").forEach((el) => {
         if (seen.has(el)) return;
         seen.add(el);
         io.observe(el);
@@ -180,15 +173,11 @@
     };
 
     watch();
-
     const mo = new MutationObserver(watch);
-    ["#projects-grid", "#template-grid", "#media-grid", "#bg-particles"].forEach((sel) => {
-      const g = $(sel);
-      if (g) mo.observe(g, { childList: true });
-    });
+    const host = $("#bg-particles");
+    if (host) mo.observe(host, { childList: true });
   }
 
-  /* ---------- Stagger index for entrance animation ---------- */
   function stampIndices() {
     $$("#projects-grid .project-card, .projects-grid .project-card").forEach((el, i) => {
       el.style.setProperty("--i", String(i));
@@ -198,7 +187,6 @@
     });
   }
 
-  /* ---------- Adaptive topbar (ResizeObserver) ---------- */
   function initAdaptiveHeader() {
     const topbar = $(".topbar");
     if (!topbar) return;
@@ -219,7 +207,6 @@
     ro.observe(inner);
   }
 
-  /* ---------- Lazy images ---------- */
   function initLazyImages() {
     $$("img:not([loading])").forEach((img) => {
       img.setAttribute("loading", "lazy");
@@ -227,7 +214,6 @@
     });
   }
 
-  /* ---------- Public refresh (safe, no double listeners) ---------- */
   function refresh() {
     stampIndices();
     initLazyImages();
