@@ -8,7 +8,7 @@
   let host, cur = null, pageId = null, openId = null, preview = false, siteMode = false, media = [], saveTimer, prevTimer, dirty = false;
   const dataUrls = new Map();
 
-  const page = () => cur.pages.find(p => p.id === pageId);
+  const page = () => (cur && Array.isArray(cur.pages) ? cur.pages.find(p => p.id === pageId) : null) || (cur && cur.pages && cur.pages[0]) || null;
   const setState = t => { const el = $("#ed-state"); if (el) el.textContent = t; };
 
   function flush() {
@@ -53,7 +53,14 @@
 
   function render() {
     if (!host || !cur) return;
+    if (!Array.isArray(cur.pages) || !cur.pages.length) {
+      cur.pages = [{ id: S.uid(), title: "Главная", slug: "index", blocks: [] }];
+      pageId = cur.pages[0].id;
+      dirty = true;
+    }
+    if (!pageId || !cur.pages.some(p => p.id === pageId)) pageId = cur.pages[0].id;
     const pg = page();
+    if (!pg) return;
     const versionOpts = (cur.versions || []).length
       ? (cur.versions || []).map(v => `<option value="${esc(v.id)}">${esc(v.label)} · ${esc(new Date(v.at).toLocaleString("ru-RU"))}</option>`).join("")
       : "<option value=\"\">Нет сохранённых версий</option>";
@@ -128,7 +135,13 @@
       if (cur.pages.some(p => p.slug === v && p.id !== pg.id)) return S.toast("Такой адрес уже занят");
       pg.slug = v; changed(); return render();
     }
-    if (act === "page-del") { if (!S.confirm(`Удалить страницу «${pg.title}» вместе с блоками?`)) return; cur.pages = cur.pages.filter(p => p.id !== pg.id); pageId = cur.pages[0].id; openId = null; changed(); return render(); }
+    if (act === "page-del") {
+      if (cur.pages.length <= 1) return S.toast("Нельзя удалить единственную страницу");
+      if (!S.confirm(`Удалить страницу «${pg.title}» вместе с блоками?`)) return;
+      cur.pages = cur.pages.filter(p => p.id !== pg.id);
+      pageId = cur.pages[0] ? cur.pages[0].id : null;
+      openId = null; changed(); return render();
+    }
     if (act === "block-add") { const b = B.newBlock($("#ed-type", host).value, S.uid()); pg.blocks.push(b); openId = b.id; changed(); return render(); }
     if (act === "preview") { preview = siteMode ? true : !preview; siteMode = false; return render(); }
     if (act === "preview-site") { preview = siteMode ? !preview : true; siteMode = true; return render(); }

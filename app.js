@@ -437,8 +437,10 @@ function initProjectModal() {
         templateId,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        schemaVersion: 3,
         pages: [],
-        settings: {}
+        settings: {},
+        versions: []
       };
 
       // Этап 3: шаблон создаёт реальные страницы с блоками
@@ -491,6 +493,7 @@ function duplicateProject(id) {
   copy.status = "draft";
   copy.createdAt = new Date().toISOString();
   copy.updatedAt = new Date().toISOString();
+  copy.schemaVersion = 3;
   if (copy.publish) delete copy.publish; // копия не привязана к GitHub оригинала
   copy.versions = []; // версии оригинала не копируем
 
