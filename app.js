@@ -426,6 +426,7 @@ function initProjectModal() {
       if (!saveProjects()) Object.assign(project, old);
       else toast("Проект обновлён");
     } else {
+      const templateId = pendingTemplate?.id || null;
       const project = {
         id: uid(),
         name,
@@ -433,10 +434,21 @@ function initProjectModal() {
         type,
         status: "draft",
         cover: `cover-${(projects.length % 4) + 1}`,
-        templateId: pendingTemplate?.id || null,
+        templateId,
         createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
+        pages: [],
+        settings: {}
       };
+
+      // Этап 3: шаблон создаёт реальные страницы с блоками
+      if (templateId && window.StudioTemplates) {
+        const built = window.StudioTemplates.build(templateId);
+        if (built) {
+          project.pages = built.pages || [];
+          project.settings = Object.assign({}, built.settings || {});
+        }
+      }
 
       projects.unshift(project);
 
@@ -445,7 +457,15 @@ function initProjectModal() {
         return;
       }
 
-      toast("Проект создан");
+      toast(templateId && project.pages.length
+        ? `Проект создан по шаблону · страниц: ${project.pages.length}`
+        : "Проект создан");
+
+      closeProjectModal();
+      renderProjects();
+      // сразу открываем, чтобы увидеть страницы и блоки
+      openProject(project.id);
+      return;
     }
 
     closeProjectModal();
@@ -459,14 +479,33 @@ function duplicateProject(id) {
   const original = findProject(id);
   if (!original) return;
 
-  const copy = {
-    ...original,
-    id: uid(),
-    name: `${original.name} — копия`,
-    status: "draft",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString()
-  };
+  // глубокая копия: pages/settings/site не должны делиться с оригиналом
+  let copy;
+  try {
+    copy = structuredClone(original);
+  } catch (e) {
+    copy = JSON.parse(JSON.stringify(original));
+  }
+  copy.id = uid();
+  copy.name = `${original.name} — копия`;
+  copy.status = "draft";
+  copy.createdAt = new Date().toISOString();
+  copy.updatedAt = new Date().toISOString();
+  if (copy.publish) delete copy.publish; // копия не привязана к GitHub оригинала
+
+  // новые id у страниц и блоков, чтобы не пересекаться
+  if (Array.isArray(copy.pages)) {
+    copy.pages = copy.pages.map(pg => {
+      const page = Object.assign({}, pg, { id: uid() });
+      if (Array.isArray(page.blocks)) {
+        page.blocks = page.blocks.map(b => Object.assign({}, b, {
+          id: uid(),
+          data: b.data ? Object.assign({}, b.data) : {}
+        }));
+      }
+      return page;
+    });
+  }
 
   projects.unshift(copy);
 
@@ -969,7 +1008,7 @@ function validateProjects() {
 }
 
 window.AmooreStudio = Object.freeze({
-  version: "3.0-stage4",
+  version: "3.0-stage3",
   on(name, fn) { (studioListeners[name] ||= []).push(fn); },
   emit: emitStudioEvent,
   toast,
@@ -1033,7 +1072,7 @@ function initApp() {
   renderTemplates();
   refreshMedia();
 
-  console.info("amoore Studio 3.0 (этап 1) initialized");
+  console.info("amoore Studio 3.0 (этап 3 — шаблоны) initialized");
 }
 
 if (document.readyState === "loading") {
