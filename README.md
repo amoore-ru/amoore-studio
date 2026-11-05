@@ -41,3 +41,14 @@
 ## Ограничения
 
 Нет серверной CMS, облачной синхронизации и совместной работы (пока). Данные живут в браузере устройства.
+
+
+## Интеграция с экосистемой amoore
+В конце `index.html` подключён общий `amoore-core.js` (статус сайта, заставки, баннер, God Mode `?god=ТОКЕН`, аналитика):
+```html
+<script>window.AMOORE_SITE_ID = 'studio';</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="amoore-core.js"></script>
+```
+Управляется из админки amoore Dev. Эталон скрипта лежит в репозитории amoore-dev (`shared/amoore-core.js`).
+Сам конструктор по-прежнему работает локально (localStorage + IndexedDB), без бэкенда.

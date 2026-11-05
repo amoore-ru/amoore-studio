@@ -3183,3 +3183,13 @@ html, body {
 }
 
 /* Kill residual horizontal overflow from long n
+/* ===== Clean Build v1.0: mobile / Telegram WebView hardening ===== */
+html, body { max-width: 100%; overflow-x: hidden; }
+input, select, textarea { font-size: 16px; }              /* iOS не зумит поля */
+.amoore-hidden { display: none !important; }
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  *, *::before, *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
