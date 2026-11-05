@@ -1,6 +1,7 @@
-const assert = require("assert"), fs = require("fs"); const V = require("../studio-visual.js");
+const assert = require("assert"), fs = require("fs"); const V = require("./studio-visual.js");
 let fail = 0; const t = (n, f) => { try { f(); console.log("OK  ", n); } catch (e) { fail++; console.log("FAIL", n, "-", e.message); } };
-const real = fs.readFileSync("/mnt/user-data/outputs/site-split/index.html", "utf8"), realNews = fs.readFileSync("/mnt/user-data/outputs/site-split/news.js", "utf8");
+const FIXTURES = require("path").join(__dirname, "tests", "fixtures");
+const real = fs.readFileSync(require("path").join(FIXTURES, "index.html"), "utf8"), realNews = fs.readFileSync(require("path").join(FIXTURES, "news.js"), "utf8");
 const doc = '<!doctype html><html><head><title>T</title><style>p{color:red}</style></head><body><h1 class="x">Привет, &amp; мир</h1><p>Строка<br>вторая</p><a href="a.html" id="l">Ссылка</a><a href=\'b.html\'><img src="images/p.png" alt=""></a><script>var s="<h2>не трогать</h2>";</script><div><span>вложенный</span> текст</div><button id="t"></button></body></html>';
 
 t("разметка: найдены текст, ссылки и картинки; script/style/head пропущены", () => {

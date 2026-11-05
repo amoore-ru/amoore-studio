@@ -1,5 +1,5 @@
 const assert = require("assert");
-const D = require("../studio-data.js");
+const D = require("./studio-data.js");
 const mem = (limit = Infinity) => { const m = new Map(); return { m, getItem: k => m.has(k) ? m.get(k) : null, setItem(k, v) { if ([...m].reduce((n, [, x]) => n + x.length, 0) + v.length > limit) throw new Error("quota"); m.set(k, String(v)); }, removeItem: k => m.delete(k) }; };
 const tests = [];
 const t = (n, f) => tests.push([n, f]);

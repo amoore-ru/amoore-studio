@@ -82,7 +82,20 @@
     const names = new Set(pageFiles.map(f => f.name)), brokenLinks = [];
     pages.forEach(p => (p.blocks || []).forEach(b => blockLinks(b).forEach(l => { const m = pageLink.exec(String(l || "").trim()); if (m && !names.has(m[1].toLowerCase() + ".html")) brokenLinks.push({ page: p.title, link: l }); })));
     const cssText = B.fullCSS ? B.fullCSS(project.settings) : B.CSS;
-    const files = pageFiles.concat([{ name: "assets/styles.css", data: enc(cssText) }], imgFiles);
+    const pageNames = pageFiles.map(f => f.name).filter(n => n.endsWith('.html'));
+    const sitemap = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...pageNames.map(n => `  <url><loc>./${n}</loc></url>`),
+      '</urlset>',
+      ''
+    ].join('\n');
+    const robots = ['User-agent: *', 'Allow: /', 'Sitemap: ./sitemap.xml', ''].join('\n');
+    const files = pageFiles.concat(
+      [{ name: "assets/styles.css", data: enc(cssText) }],
+      imgFiles,
+      [{ name: "sitemap.xml", data: enc(sitemap) }, { name: "robots.txt", data: enc(robots) }]
+    );
     return { files, warnings: { missingImages, brokenLinks }, pages: pages.length, images: imgFiles.length };
   }
 

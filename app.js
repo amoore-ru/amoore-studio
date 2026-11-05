@@ -210,8 +210,19 @@ function showView(name) {
 }
 
 function initNavigation() {
+  const mobileMenu = $("#studio-mobile-menu");
+  mobileMenu?.addEventListener("click", () => {
+    const open = document.querySelector(".sidebar")?.classList.toggle("mobile-open") || false;
+    mobileMenu.setAttribute("aria-expanded", String(open));
+    mobileMenu.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+  });
   $$(".nav-item[data-view]").forEach(button => {
-    button.addEventListener("click", () => showView(button.dataset.view));
+    button.addEventListener("click", () => {
+      showView(button.dataset.view);
+      document.querySelector(".sidebar")?.classList.remove("mobile-open");
+      mobileMenu?.setAttribute("aria-expanded", "false");
+      mobileMenu?.setAttribute("aria-label", "Открыть меню");
+    });
   });
 
   $(".brand")?.addEventListener("click", event => {
@@ -912,8 +923,12 @@ function initMedia() {
       const id = deleteButton.dataset.mediaDelete;
       const item = mediaItems.find(media => media.id === id);
       if (!item) return;
-
-      if (!confirmAction(`Удалить файл «${item.name}»?`)) return;
+      const serializedProjects = JSON.stringify(projects || []);
+      const isUsed = serializedProjects.includes(`\"${id}\"`);
+      const warning = isUsed
+        ? `Файл «${item.name}» используется в одном или нескольких проектах. Удаление может привести к отсутствующим изображениям. Продолжить?`
+        : `Удалить файл «${item.name}»? Это действие нельзя отменить.`;
+      if (!confirmAction(warning)) return;
 
       try {
         await removeMedia(id);

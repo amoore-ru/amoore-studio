@@ -1,5 +1,5 @@
 const assert = require("assert"), fs = require("fs"), cp = require("child_process");
-const E = require("../studio-export.js"), B = require("../studio-blocks.js");
+const E = require("./studio-export.js"), B = require("./studio-blocks.js");
 let fail = 0; const t = (n, f) => { try { f(); console.log("OK  ", n); } catch (e) { fail++; console.log("FAIL", n, "-", e.message); } };
 const png = Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000001e221bc330000000049454e44ae426082", "hex");
 const block = (type, data) => ({ id: "b" + Math.random(), type, data: Object.assign(B.newBlock(type, "x").data, data) });
@@ -18,7 +18,7 @@ t("ZIP открывается внешними программами, имен�
 });
 t("сайт: страницы, стили, картинка один раз, относительные пути", () => {
   const r = E.buildSite(project(), imgs), names = r.files.map(f => f.name);
-  assert.deepStrictEqual(names.filter(n => !n.startsWith("assets/images")), ["index.html", "menu.html", "assets/styles.css"]);
+  assert.deepStrictEqual(names.filter(n => !n.startsWith("assets/images")), ["index.html", "menu.html", "assets/styles.css", "sitemap.xml", "robots.txt"]);
   assert.strictEqual(names.filter(n => n.startsWith("assets/images")).length, 1);
   const idx = Buffer.from(r.files[0].data).toString();
   assert(idx.includes('href="assets/styles.css"') && idx.includes("assets/images/foto-kafe.png") && !idx.includes("data:image") && !idx.includes("<script"));

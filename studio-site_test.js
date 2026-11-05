@@ -1,14 +1,15 @@
 const assert = require("assert"), fs = require("fs"), cp = require("child_process");
-const SITE = require("../studio-site.js"), X = require("../studio-export.js");
+const SITE = require("./studio-site.js"), X = require("./studio-export.js");
 let fail = 0; const tests = []; const t = (n, f) => tests.push([n, f]);
 let n = 0; const uid = () => "id" + ++n;
 const bytes = s => new TextEncoder().encode(s);
-const zipBytes = () => new Uint8Array(fs.readFileSync("/mnt/user-data/outputs/amoore-site-split.zip"));
+const FIXTURES = require("path").join(__dirname, "tests", "fixtures");
+const zipBytes = () => new Uint8Array(fs.readFileSync(require("path").join(FIXTURES, "amoore-site-split.zip")));
 
 t("ZIP со сжатием читается, байты картинок целы", async () => {
   const e = await SITE.readZip(zipBytes()); const names = e.map(x => x.path).sort();
   assert(names.includes("index.html") && names.includes("style.css") && names.includes("images/qr-code.webp"));
-  const py = cp.execSync(`python3 -c "import zipfile;print(len(zipfile.ZipFile('/mnt/user-data/outputs/amoore-site-split.zip').read('images/qr-code.webp')))"`).toString().trim();
+  const py = cp.execFileSync("python3", ["-c", "import zipfile,sys;print(len(zipfile.ZipFile(sys.argv[1]).read('images/qr-code.webp')))", require("path").join(FIXTURES, "amoore-site-split.zip")]).toString().trim();
   assert.strictEqual(e.find(x => x.path === "images/qr-code.webp").bytes.length, +py);
 });
 t("наш собственный ZIP (без сжатия) тоже читается", async () => {

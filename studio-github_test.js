@@ -1,4 +1,4 @@
-const assert = require("assert"); const G = require("../studio-github.js");
+const assert = require("assert"); const G = require("./studio-github.js");
 let fail = 0; const tests = []; const t = (n, f) => tests.push([n, f]);
 const B = s => new TextEncoder().encode(s);
 

@@ -35,12 +35,31 @@
       fields: [["title", "text", "Заголовок"], ["email", "text", "Эл. почта"], ["phone", "text", "Телефон"], ["address", "textarea", "Адрес"]],
       html: d => `<section class="b b-contacts" id="contacts"><div class="in">${d.title ? `<h2>${esc(d.title)}</h2>` : ""}<ul>${d.email ? `<li><a href="mailto:${esc(d.email)}">${esc(d.email)}</a></li>` : ""}${d.phone ? `<li><a href="tel:${esc(String(d.phone).replace(/[^\d+]/g, ""))}">${esc(d.phone)}</a></li>` : ""}${d.address ? `<li>${nl(d.address)}</li>` : ""}</ul></div></section>` },
     divider: { label: "Разделитель", def: {}, fields: [], html: () => `<div class="b b-divider"><hr></div>` },
+    map: { label: "Карта", def: { title: "Как нас найти", embed: "https://yandex.ru/map-widget/v1/?um=constructor%3A&source=constructor", height: "320" },
+      fields: [["title", "text", "Заголовок"], ["embed", "url", "Ссылка iframe (Яндекс/Google)"], ["height", "text", "Высота px"]],
+      html: (d) => `<section class="b b-map"><div class="in"><h2>${esc(d.title)}</h2><div class="map-frame" style="height:${esc(d.height || 320)}px"><iframe src="${esc(safeUrl(d.embed))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="border:0;width:100%;height:100%;border-radius:16px" allowfullscreen></iframe></div></div></section>` },
+    video: { label: "Видео-фон", def: { title: "Смотрите", subtitle: "", url: "https://www.youtube.com/embed/dQw4w9WgXcQ" },
+      fields: [["title", "text", "Заголовок"], ["subtitle", "textarea", "Подзаголовок"], ["url", "url", "Embed URL (YouTube)"]],
+      html: (d) => `<section class="b b-video"><div class="in"><h2>${esc(d.title)}</h2><p>${nl(d.subtitle)}</p><div class="video-frame"><iframe src="${esc(safeUrl(d.url))}" title="${esc(d.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></div></section>` },
+    countdown: { label: "Таймер", def: { title: "До старта", until: "2027-01-01T00:00:00", doneText: "Стартовали!" },
+      fields: [["title", "text", "Заголовок"], ["until", "text", "Дата ISO (2027-01-01T00:00:00)"], ["doneText", "text", "Текст после"]],
+      html: (d) => `<section class="b b-countdown" data-until="${esc(d.until)}"><div class="in"><h2>${esc(d.title)}</h2><div class="countdown-grid" data-countdown><span>--</span><span>--</span><span>--</span><span>--</span></div><p class="countdown-done" hidden>${esc(d.doneText)}</p></div>
+<script>(function(){var s=document.currentScript&&document.currentScript.previousElementSibling;if(!s)return;var root=s.closest("[data-until]")||s;var until=Date.parse(root.getAttribute("data-until")||"");var grid=root.querySelector("[data-countdown]");var done=root.querySelector(".countdown-done");function tick(){var d=until-Date.now();if(!(until>0)||d<=0){if(grid)grid.hidden=true;if(done)done.hidden=false;return;}var t=Math.floor(d/1000),days=Math.floor(t/86400),h=Math.floor((t%86400)/3600),m=Math.floor((t%3600)/60),sec=t%60;if(grid)grid.innerHTML="<span>"+days+"д</span><span>"+h+"ч</span><span>"+m+"м</span><span>"+sec+"с</span>";}tick();setInterval(tick,1000);})();</script></section>` },
+    slider: { label: "Слайдер", def: { title: "Галерея", items: "Кадр 1 | Короткий текст\nКадр 2 | Ещё текст\nКадр 3 | И ещё" },
+      fields: [["title", "text", "Заголовок"], ["items", "textarea", "Слайды (заголовок | текст)"]],
+      html: (d) => { const slides = lines(d.items).map((it, i) => `<div class="slide${i === 0 ? " is-on" : ""}"><strong>${esc(it.title)}</strong><p>${esc(it.text)}</p></div>`).join(""); return `<section class="b b-slider"><div class="in"><h2>${esc(d.title)}</h2><div class="slides" data-slider>${slides}</div></div></section>`; } },
+    reviews: { label: "Отзывы", def: { title: "Отзывы", items: "Анна | Отличный сервис.\nИгорь | Рекомендую.\nМария | Красиво и удобно." },
+      fields: [["title", "text", "Заголовок"], ["items", "textarea", "Отзывы (имя | текст)"]],
+      html: (d) => { const cards = lines(d.items).map(it => `<figure class="review"><blockquote>${esc(it.text)}</blockquote><figcaption>— ${esc(it.title)}</figcaption></figure>`).join(""); return `<section class="b b-reviews"><div class="in"><h2>${esc(d.title)}</h2><div class="reviews-grid">${cards}</div></div></section>`; } },
+    faq: { label: "FAQ", def: { title: "Частые вопросы", items: "Как начать? | Нажмите «Старт».\nЭто бесплатно? | Базовые возможности — да.\nГде поддержка? | Напишите в Telegram." },
+      fields: [["title", "text", "Заголовок"], ["items", "textarea", "Вопрос | Ответ"]],
+      html: (d) => { const items = lines(d.items).map(it => `<details class="faq-item"><summary>${esc(it.title)}</summary><div class="faq-a">${nl(it.text)}</div></details>`).join(""); return `<section class="b b-faq"><div class="in"><h2>${esc(d.title)}</h2>${items}</div></section>`; } },
     footer: { label: "Подвал", def: { text: "© Название сайта", links: "" },
       fields: [["text", "text", "Текст"], ["links", "lines", "Ссылки (Название | адрес)"]],
       html: d => `<footer class="b b-footer"><div class="in"><p>${esc(d.text)}</p>${lines(d.links).map(c => `<a href="${esc(safeUrl(c.text))}">${esc(c.title)}</a>`).join(" ")}</div></footer>` }
   };
 
-  const CSS = `*{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1722;background:#fff}img{max-width:100%;height:auto}.in{max-width:960px;margin:0 auto;padding:48px 20px}h1{font-size:clamp(32px,7vw,56px);line-height:1.1;margin:0 0 14px}h2{font-size:clamp(24px,5vw,34px);margin:0 0 18px}.btn{display:inline-block;margin:6px 8px 6px 0;padding:12px 22px;border-radius:999px;background:#35204f;color:#fff;text-decoration:none;font-weight:700;border:1.5px solid #a88a4d}.b-hero{background:#35204f center/cover;color:#fff;text-align:center}.b-hero .in{padding:96px 20px}.b-hero p{font-size:1.2em;max-width:36em;margin:0 auto 22px}.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.b-cards article{border:1px solid #e5e1e9;border-radius:16px;padding:18px}.b-cards h3{margin:0 0 6px}.b-gallery img{width:100%;border-radius:12px;display:block}.b-image figure{margin:0}.b-image img{border-radius:14px}figcaption{color:#716b79;font-size:.9em;margin-top:6px}.b-features ul,.b-contacts ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}.b-features li{border-left:3px solid #a88a4d;padding-left:14px}.b-features b{display:block}.b-divider hr{max-width:960px;margin:0 auto;border:0;border-top:1px solid #d6cfdf}.b-footer{background:#17151d;color:#cfc8d8}.b-footer a{color:#e3cf9f;margin-right:14px}.empty{color:#9a93a3}.site-nav{background:#17151d}.site-nav .in{padding:14px 20px;display:flex;gap:6px 20px;flex-wrap:wrap;align-items:center}.site-nav b{color:#fff;margin-right:auto}.site-nav a{color:#e3cf9f;text-decoration:none;font-weight:600;padding-bottom:2px}.site-nav a[aria-current]{color:#fff;border-bottom:1px solid #a88a4d}`;
+  const CSS = `*{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1722;background:#fff}img{max-width:100%;height:auto}.in{max-width:960px;margin:0 auto;padding:48px 20px}h1{font-size:clamp(32px,7vw,56px);line-height:1.1;margin:0 0 14px}h2{font-size:clamp(24px,5vw,34px);margin:0 0 18px}.btn{display:inline-block;margin:6px 8px 6px 0;padding:12px 22px;border-radius:999px;background:#35204f;color:#fff;text-decoration:none;font-weight:700;border:1.5px solid #a88a4d}.b-hero{background:#35204f center/cover;color:#fff;text-align:center}.b-hero .in{padding:96px 20px}.b-hero p{font-size:1.2em;max-width:36em;margin:0 auto 22px}.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.b-cards article{border:1px solid #e5e1e9;border-radius:var(--radius,16px);padding:18px;box-shadow:var(--shadow)}.b-cards h3{margin:0 0 6px}.b-gallery img{width:100%;border-radius:12px;display:block}.b-image figure{margin:0}.b-image img{border-radius:14px}figcaption{color:#716b79;font-size:.9em;margin-top:6px}.b-features ul,.b-contacts ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}.b-features li{border-left:3px solid #a88a4d;padding-left:14px}.b-features b{display:block}.b-divider hr{max-width:960px;margin:0 auto;border:0;border-top:1px solid #d6cfdf}.b-footer{background:#17151d;color:#cfc8d8}.b-footer a{color:#e3cf9f;margin-right:14px}.empty{color:#9a93a3}.site-nav{background:#17151d}.site-nav .in{padding:14px 20px;display:flex;gap:6px 20px;flex-wrap:wrap;align-items:center}.site-nav b{color:#fff;margin-right:auto}.site-nav a{color:#e3cf9f;text-decoration:none;font-weight:600;padding-bottom:2px}.site-nav a[aria-current]{color:#fff;border-bottom:1px solid #a88a4d}`;
 
   function slugify(t) {
     const m = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "c", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya" };
@@ -75,6 +94,8 @@
   function themeCSS(settings) {
     const s = settings || {};
     const primary = isColor(s.primary) ? s.primary.trim() : "#35204f";
+    const radius = (typeof s.radius === "string" && s.radius.trim()) ? s.radius.trim() : "16px";
+    const shadow = (typeof s.shadow === "string" && s.shadow.trim()) ? s.shadow.trim() : "0 12px 40px rgba(0,0,0,.08)";
     const accent = isColor(s.accent) ? s.accent.trim() : "#a88a4d";
     const text = isColor(s.text) ? s.text.trim() : "#1b1722";
     const bg = isColor(s.bg) ? s.bg.trim() : "#ffffff";
@@ -88,13 +109,13 @@
     // не даём ломать страницу через </style>
     const safeCustom = custom.replace(/<\/style/gi, "<\\/style");
     return `${google}
-:root{--c-primary:${primary};--c-accent:${accent};--c-text:${text};--c-bg:${bg};--font-body:${font}}
+:root{--c-primary:${primary};--c-accent:${accent};--c-text:${text};--c-bg:${bg};--font-body:${font};--radius:${radius};--shadow:${shadow}}
 body{font-family:var(--font-body);color:var(--c-text);background:var(--c-bg)}
 .btn{background:var(--c-primary);border-color:var(--c-accent)}
 .b-hero{background:var(--c-primary)}
 .b-features li{border-left-color:var(--c-accent)}
 .b-footer{background:color-mix(in srgb,var(--c-primary) 85%,#000);color:#cfc8d8}
-.b-footer a{color:var(--c-accent)}
+.b-footer a{color:var(--c-accent)}.b-map .map-frame,.b-video .video-frame{overflow:hidden;border-radius:16px;box-shadow:var(--shadow)}.b-video .video-frame{position:relative;padding-top:56.25%}.b-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.b-countdown .countdown-grid{display:flex;gap:12px;flex-wrap:wrap;font-size:1.4em;font-weight:700}.b-slider .slides{display:grid;gap:12px}.b-slider .slide{padding:18px;border:1px solid rgba(0,0,0,.08);border-radius:14px;background:rgba(255,255,255,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}.b-slider .slide.is-on{box-shadow:0 10px 28px rgba(0,0,0,.08)}.b-reviews .reviews-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.b-reviews .review{margin:0;padding:16px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid rgba(0,0,0,.06);backdrop-filter:blur(10px)}.b-reviews figcaption{margin-top:8px;font-size:13px;opacity:.75}.b-faq .faq-item{border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:10px 14px;margin:8px 0;background:rgba(255,255,255,.45);backdrop-filter:blur(10px)}.b-faq summary{cursor:pointer;font-weight:600}.b-faq .faq-a{margin-top:8px;opacity:.85;font-size:14px}
 .site-nav{background:color-mix(in srgb,var(--c-primary) 90%,#000)}
 .site-nav a{color:var(--c-accent)}
 .site-nav a[aria-current]{border-bottom-color:var(--c-accent)}
@@ -121,7 +142,10 @@ ${safeCustom}`;
     const customJs = typeof settings.customJs === "string" && settings.customJs.trim()
       ? `<script>${settings.customJs.replace(/<\/script/gi, "<\\/script")}</script>`
       : "";
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(page.title)}${site ? " — " + esc(site) : ""}</title>${css}</head><body>${nav}${body}${footer}${customJs}</body></html>`;
+    const title = `${esc(page.title)}${site ? " — " + esc(site) : ""}`;
+    const desc = esc((settings.seoDescription || page.title || site || "").toString().slice(0, 160));
+    const og = `<meta name="description" content="${desc}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website">`;
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>${og}${css}</head><body>${nav}${body}${footer}${customJs}</body></html>`;
   }
 
   const api = { TYPES: T, CSS, themeCSS, fullCSS, FONTS, esc, safeUrl, lines, slugify, validSlug, uniqueSlug, newBlock, move, duplicate, blockHTML, pageHTML, navHTML, siteFooterHTML };
