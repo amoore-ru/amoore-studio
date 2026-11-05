@@ -1,8 +1,13 @@
 /**
- * amoore-core.js  v4.1 — Bugfix & Mobile Hardening
+ * amoore-core.js  v7.0 — Smart Toggles
  *
  * window.AMOORE_SITE_ID / AMOORE_SUPABASE_URL / AMOORE_SUPABASE_ANON
  * window.AMOORE_NEWS_SELECTOR
+ * window.amooreRedrawNews  (опционально) — функция перерисовки новостей на странице;
+ *   core кладёт данные в window.NEWS и вызывает её. Без неё — рисует сам.
+ *
+ * v7: глобальный баннер (banner_active/banner_text), скрытие #chat (demo_chat_active),
+ *     новости с display_date (ДД.ММ.ГГГГ), live-обновление через Supabase Realtime.
  * God Mode: ?god=TOKEN  (cross-domain via localStorage)
  */
 (function () {
@@ -63,6 +68,15 @@
     document.head.appendChild(style);
   }
 
+  function injectStyleOnce(id, css) {
+    if (document.getElementById(id)) return;
+    var style = document.createElement('style');
+    style.id = id;
+    style.setAttribute('data-amoore-core', '1');
+    style.textContent = css;
+    document.head.appendChild(style);
+  }
+
   function createEl(tag, className, html) {
     var el = document.createElement(tag);
     if (className) el.className = className;
@@ -115,9 +129,6 @@
     'box-sizing:border-box!important;',
     'font-family:Manrope,system-ui,-apple-system,sans-serif!important;',
     'background:#070b16!important;',
-    'transform:translateZ(0)!important;',
-    '-webkit-transform:translateZ(0)!important;',
-    'will-change:transform;',
     '}'
   ].join('');
 
@@ -171,8 +182,6 @@
       document.documentElement.classList.add('amoore-locked');
       document.body.classList.add('amoore-locked');
       // Только overflow/height — без position:fixed и top:-scrollY (ломает iOS WebView)
-      document.documentElement.style.background = '#070b16';
-      document.body.style.background = '#070b16';
       document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
       document.body.style.height = '100dvh';
@@ -188,8 +197,6 @@
       document.body.style.overflow = '';
       document.body.style.height = '';
       document.documentElement.style.height = '';
-      document.documentElement.style.background = '';
-      document.body.style.background = '';
       if (window.__amoore_lock_scroll) {
         document.removeEventListener('touchmove', window.__amoore_lock_scroll, { passive: false });
         document.removeEventListener('touchstart', window.__amoore_lock_scroll, { passive: false });
@@ -254,15 +261,81 @@
     document.body.prepend(bar);
   }
 
-  async function checkStatus(client) {
+  // ---------- Site config (одним запросом: status + banner + chat) ----------
+  // select('*') — чтобы скрипт не ломался, если SQL-миграция v7 ещё не выполнена.
+  var siteCfg = null;
+
+  async function fetchSiteConfig(client) {
     try {
-      var res = await client.from('ecosystem_sites')
-        .select('status, overlay_type').eq('id', SITE_ID).single();
-      if (res.error || !res.data) return;
-      if (res.data.status === 'open') return;
-      if (hasAdminSession()) renderGodBar(SITE_ID);
-      else showLock(res.data.overlay_type || 'maintenance');
-    } catch (e) {}
+      var res = await client.from('ecosystem_sites').select('*').eq('id', SITE_ID).single();
+      if (res.error || !res.data) return null;
+      return res.data;
+    } catch (e) { return null; }
+  }
+
+  function checkStatus(cfg) {
+    if (!cfg || cfg.status === 'open') return;
+    if (hasAdminSession()) renderGodBar(SITE_ID);
+    else showLock(cfg.overlay_type || 'maintenance');
+  }
+
+  // ---------- Global banner (Liquid Glass, gold) ----------
+  var BANNER_CSS = [
+    '.amoore-banner{position:relative;z-index:59;display:flex;align-items:center;justify-content:center;gap:10px;',
+    'box-sizing:border-box;margin:8px max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));',
+    'padding:11px 18px;border-radius:16px;text-align:center;overflow:hidden;',
+    'font-family:Manrope,system-ui,-apple-system,sans-serif;font-size:13px;font-weight:600;line-height:1.45;letter-spacing:.01em;',
+    'color:#f6e7b0;',
+    'background:linear-gradient(135deg,rgba(212,175,55,.30),rgba(232,201,106,.12) 50%,rgba(212,175,55,.24));',
+    'backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);',
+    'border:1px solid rgba(232,201,106,.48);',
+    'box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(212,175,55,.22),0 8px 28px rgba(0,0,0,.28)}',
+    '.amoore-banner::before{content:"";position:absolute;inset:0;pointer-events:none;',
+    'background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.20) 50%,transparent 70%);',
+    'transform:translateX(-100%);animation:amoore-banner-shine 7s ease-in-out infinite}',
+    '@keyframes amoore-banner-shine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}',
+    '.amoore-banner-dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:#e8c96a;',
+    'box-shadow:0 0 10px rgba(232,201,106,.9)}',
+    '.amoore-banner-text{position:relative;min-width:0;overflow-wrap:anywhere}',
+    'html[data-theme="light"] .amoore-banner{color:#5a4207;border-color:rgba(184,148,42,.55);',
+    'background:linear-gradient(135deg,rgba(212,175,55,.38),rgba(255,236,170,.28) 50%,rgba(212,175,55,.32));',
+    'box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 20px rgba(120,90,10,.18)}',
+    '@media (prefers-color-scheme:light){html:not([data-theme="dark"]) .amoore-banner{color:#5a4207;border-color:rgba(184,148,42,.55)}}',
+    '@media (prefers-reduced-motion:reduce){.amoore-banner::before{animation:none}}'
+  ].join('');
+
+  function renderBanner(cfg) {
+    var el = document.getElementById('amoore-banner');
+    var text = (cfg && cfg.banner_active === true && cfg.banner_text) ? String(cfg.banner_text).trim() : '';
+    if (!text) { if (el) el.parentNode.removeChild(el); return; }
+
+    injectStyleOnce('amoore-banner-css', BANNER_CSS);
+    if (!el) {
+      el = createEl('div', 'amoore-banner',
+        '<span class="amoore-banner-dot" aria-hidden="true"></span><span class="amoore-banner-text"></span>');
+      el.id = 'amoore-banner';
+      el.setAttribute('role', 'status');
+      // под шапкой; если шапки нет — самым первым элементом страницы
+      var header = document.querySelector('[data-amoore-header], header.topbar, body > header, header, .topbar');
+      if (header && header.parentNode) header.parentNode.insertBefore(el, header.nextSibling);
+      else document.body.insertBefore(el, document.body.firstChild);
+    }
+    el.querySelector('.amoore-banner-text').textContent = text;   // textContent — без XSS
+  }
+
+  // ---------- Demo chat visibility ----------
+  // Скрываем ТОЛЬКО при строгом false: null/undefined (нет колонки) = не трогаем.
+  function applyChatVisibility(cfg) {
+    injectStyleOnce('amoore-chat-css', '.amoore-chat-hidden{display:none!important}');
+    var hide = !!cfg && cfg.demo_chat_active === false;
+    document.querySelectorAll('#chat, [data-amoore-chat], a[href="#chat"]').forEach(function (el) {
+      el.classList.toggle('amoore-chat-hidden', hide);
+    });
+  }
+
+  function applySiteConfig(cfg) {
+    renderBanner(cfg);
+    applyChatVisibility(cfg);
   }
 
   async function trackVisit(client) {
@@ -290,34 +363,103 @@
     return d.innerHTML;
   }
 
-  function formatDate(iso) {
-    try {
-      return new Date(iso).toLocaleDateString('ru-RU', {
-        day: '2-digit', month: 'short', year: 'numeric'
-      });
-    } catch (e) { return ''; }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function formatDate(iso) {            // ISO timestamp -> ДД.ММ.ГГГГ
+    var d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return '';
+    return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear();
+  }
+
+  function formatNewsDate(n) {          // display_date (YYYY-MM-DD или текст) -> ДД.ММ.ГГГГ
+    var v = n.display_date;
+    if (v) {
+      var s = String(v).trim();
+      var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? (m[3] + '.' + m[2] + '.' + m[1]) : s;   // без сдвига часовых поясов
+    }
+    return formatDate(n.published_at);
+  }
+
+  async function fetchNews(client) {
+    var base = function (cols) {
+      return client.from('news').select(cols)
+        .eq('is_published', true)
+        .order('published_at', { ascending: false })
+        .limit(20);
+    };
+    var res = await base('id, title, body, type, published_at, display_date');
+    // миграция v7 ещё не выполнена -> без display_date
+    if (res.error) res = await base('id, title, body, type, published_at');
+    return res;
+  }
+
+  function renderNewsFallback(target, items) {
+    var typeLabel = { news: 'Новость', patch: 'Патч', soon: 'Скоро' };
+    target.innerHTML = items.map(function (n) {
+      return '<article class="amoore-news-item" data-type="' + esc(n.type) + '">' +
+        '<div class="amoore-news-meta"><span class="amoore-news-type">' +
+        esc(typeLabel[n.type] || n.type) + '</span><time>' +
+        esc(formatNewsDate(n)) + '</time></div>' +
+        '<h3 class="amoore-news-title">' + esc(n.title) + '</h3>' +
+        '<p class="amoore-news-body">' + esc(n.body) + '</p></article>';
+    }).join('');
   }
 
   async function renderNews(client) {
     var target = document.querySelector(NEWS_SEL);
     if (!target) return;
     try {
-      var res = await client.from('news')
-        .select('id, title, body, type, published_at')
-        .eq('is_published', true)
-        .order('published_at', { ascending: false })
-        .limit(20);
+      var res = await fetchNews(client);
+      // пусто/ошибка — оставляем статичный список из news.js как запасной
       if (res.error || !res.data || !res.data.length) return;
-      var typeLabel = { news: 'Новость', patch: 'Патч', soon: 'Скоро' };
-      target.innerHTML = res.data.map(function (n) {
-        return '<article class="amoore-news-item" data-type="' + esc(n.type) + '">' +
-          '<div class="amoore-news-meta"><span class="amoore-news-type">' +
-          esc(typeLabel[n.type] || n.type) + '</span><time>' +
-          esc(formatDate(n.published_at)) + '</time></div>' +
-          '<h3 class="amoore-news-title">' + esc(n.title) + '</h3>' +
-          '<p class="amoore-news-body">' + esc(n.body) + '</p></article>';
-      }).join('');
+
+      // Формат, который понимает лендинг (news.js): { type, date, title, text }
+      window.NEWS = res.data.map(function (n) {
+        return { type: n.type, date: formatNewsDate(n), title: n.title, text: n.body };
+      });
+      if (typeof window.amooreRedrawNews === 'function') window.amooreRedrawNews();
+      else renderNewsFallback(target, res.data);
     } catch (e) {}
+  }
+
+  // ---------- Live updates: Realtime + polling-страховка ----------
+  function debounce(fn, ms) {
+    var t;
+    return function () {
+      var args = arguments;
+      clearTimeout(t);
+      t = setTimeout(function () { fn.apply(null, args); }, ms);
+    };
+  }
+
+  function startLive(client) {
+    var refreshNews = debounce(function () { renderNews(client); }, 300);
+    var refreshCfg = async function () {
+      var cfg = await fetchSiteConfig(client);
+      if (cfg) { siteCfg = cfg; applySiteConfig(cfg); }
+    };
+
+    try {
+      if (client.channel) {
+        client.channel('amoore-live-' + SITE_ID)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'news' }, refreshNews)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'ecosystem_sites', filter: 'id=eq.' + SITE_ID },
+            function (payload) {
+              if (payload && payload.new && payload.new.id) { siteCfg = payload.new; applySiteConfig(siteCfg); }
+              else refreshCfg();
+            })
+          .subscribe();
+      }
+    } catch (e) {}
+
+    // Если Realtime не включён в проекте — обновляемся раз в минуту и при возврате на вкладку
+    function tick() {
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      refreshNews(); refreshCfg();
+    }
+    setInterval(tick, 60 * 1000);
+    document.addEventListener('visibilitychange', tick);
   }
 
   async function boot() {
@@ -326,12 +468,15 @@
       console.warn('[amoore-core] Supabase not found');
       return;
     }
+    siteCfg = await fetchSiteConfig(client);
+    checkStatus(siteCfg);
+    applySiteConfig(siteCfg);
     await Promise.all([
-      checkStatus(client),
       trackVisit(client),
       applyFlags(client),
       renderNews(client)
     ]);
+    startLive(client);
   }
 
   if (document.readyState === 'loading') {
