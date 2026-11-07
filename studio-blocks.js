@@ -5,6 +5,20 @@
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // Разрешаем http(s), mailto, tel, якоря и относительные адреса. Любые другие схемы (javascript:, data:) заменяем на #.
+  // Координаты → встраиваемая карта и ссылка OpenStreetMap. Возвращает null при некорректных числах.
+  function mapGeo(d) {
+    const lat = parseFloat(String(d.lat || "").replace(",", ".")), lng = parseFloat(String(d.lng || "").replace(",", "."));
+    if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+    const zoom = Math.min(19, Math.max(3, parseInt(d.zoom, 10) || 15));
+    const dLon = 360 / Math.pow(2, zoom) * 1.2, dLat = dLon * 0.6;          // рамка вокруг точки (~ 600×360 px)
+    const f = n => n.toFixed(5);
+    return {
+      lat, lng, zoom,
+      embed: `https://www.openstreetmap.org/export/embed.html?bbox=${f(lng - dLon)}%2C${f(lat - dLat)}%2C${f(lng + dLon)}%2C${f(lat + dLat)}&layer=mapnik&marker=${f(lat)}%2C${f(lng)}`,
+      link: `https://www.openstreetmap.org/?mlat=${f(lat)}&mlon=${f(lng)}#map=${zoom}/${f(lat)}/${f(lng)}`
+    };
+  }
+
   const safeUrl = u => { u = String(u ?? "").trim(); if (!u) return "#"; return /^[a-z][a-z0-9+.-]*:/i.test(u) ? (/^(https?:|mailto:|tel:)/i.test(u) ? u : "#") : u; };
   const lines = t => String(t ?? "").split("\n").map(l => l.trim()).filter(Boolean).map(l => { const [a, ...b] = l.split("|"); return { title: a.trim(), text: b.join("|").trim() }; });
   const nl = t => esc(t).replace(/\n/g, "<br>");
@@ -35,16 +49,28 @@
       fields: [["title", "text", "Заголовок"], ["email", "text", "Эл. почта"], ["phone", "text", "Телефон"], ["address", "textarea", "Адрес"]],
       html: d => `<section class="b b-contacts" id="contacts"><div class="in">${d.title ? `<h2>${esc(d.title)}</h2>` : ""}<ul>${d.email ? `<li><a href="mailto:${esc(d.email)}">${esc(d.email)}</a></li>` : ""}${d.phone ? `<li><a href="tel:${esc(String(d.phone).replace(/[^\d+]/g, ""))}">${esc(d.phone)}</a></li>` : ""}${d.address ? `<li>${nl(d.address)}</li>` : ""}</ul></div></section>` },
     divider: { label: "Разделитель", def: {}, fields: [], html: () => `<div class="b b-divider"><hr></div>` },
-    map: { label: "Карта", def: { title: "Как нас найти", embed: "https://yandex.ru/map-widget/v1/?um=constructor%3A&source=constructor", height: "320" },
-      fields: [["title", "text", "Заголовок"], ["embed", "url", "Ссылка iframe (Яндекс/Google)"], ["height", "text", "Высота px"]],
-      html: (d) => `<section class="b b-map"><div class="in"><h2>${esc(d.title)}</h2><div class="map-frame" style="height:${esc(d.height || 320)}px"><iframe src="${esc(safeUrl(d.embed))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="border:0;width:100%;height:100%;border-radius:16px" allowfullscreen></iframe></div></div></section>` },
+    // Карта (v3.0): по координатам строится встраиваемая карта OpenStreetMap — бесплатно и без API-ключей.
+    // Поле «Ссылка iframe» остаётся для Яндекс/Google: если оно заполнено, используется оно.
+    map: { label: "Карта", def: { title: "Как нас найти", address: "Москва, Красная площадь", lat: "55.7539", lng: "37.6208", zoom: "15", embed: "", height: "320" },
+      fields: [["title", "text", "Заголовок"], ["address", "text", "Адрес (подпись под картой)"], ["lat", "text", "Широта (например 55.7539)"], ["lng", "text", "Долгота (например 37.6208)"], ["zoom", "text", "Масштаб 3–19 (по умолчанию 15)"], ["embed", "url", "Или ссылка iframe (Яндекс/Google) — необязательно"], ["height", "text", "Высота px"]],
+      html: (d) => {
+        const geo = mapGeo(d), custom = d.embed ? safeUrl(d.embed) : "";
+        const src = custom && custom !== "#" ? custom : (geo ? geo.embed : "");
+        const h = Math.min(800, Math.max(200, parseInt(d.height, 10) || 320));
+        const link = geo ? `<a class="map-link" href="${esc(geo.link)}" target="_blank" rel="noopener noreferrer">Открыть на карте</a>` : "";
+        const cap = (d.address || link) ? `<p class="map-caption">${esc(d.address || "")}${d.address && link ? " · " : ""}${link}</p>` : "";
+        const frame = src ? `<div class="map-frame" style="height:${h}px"><iframe src="${esc(src)}" title="${esc(d.title || "Карта")}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="border:0;width:100%;height:100%;border-radius:16px" allowfullscreen></iframe></div>` : `<p class="map-caption">Укажите координаты или ссылку на карту.</p>`;
+        return `<section class="b b-map"><div class="in"><h2>${esc(d.title)}</h2>${frame}${cap}</div></section>`;
+      } },
     video: { label: "Видео-фон", def: { title: "Смотрите", subtitle: "", url: "https://www.youtube.com/embed/dQw4w9WgXcQ" },
       fields: [["title", "text", "Заголовок"], ["subtitle", "textarea", "Подзаголовок"], ["url", "url", "Embed URL (YouTube)"]],
       html: (d) => `<section class="b b-video"><div class="in"><h2>${esc(d.title)}</h2><p>${nl(d.subtitle)}</p><div class="video-frame"><iframe src="${esc(safeUrl(d.url))}" title="${esc(d.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></div></section>` },
-    countdown: { label: "Таймер", def: { title: "До старта", until: "2027-01-01T00:00:00", doneText: "Стартовали!" },
-      fields: [["title", "text", "Заголовок"], ["until", "text", "Дата ISO (2027-01-01T00:00:00)"], ["doneText", "text", "Текст после"]],
-      html: (d) => `<section class="b b-countdown" data-until="${esc(d.until)}"><div class="in"><h2>${esc(d.title)}</h2><div class="countdown-grid" data-countdown><span>--</span><span>--</span><span>--</span><span>--</span></div><p class="countdown-done" hidden>${esc(d.doneText)}</p></div>
-<script>(function(){var s=document.currentScript&&document.currentScript.previousElementSibling;if(!s)return;var root=s.closest("[data-until]")||s;var until=Date.parse(root.getAttribute("data-until")||"");var grid=root.querySelector("[data-countdown]");var done=root.querySelector(".countdown-done");function tick(){var d=until-Date.now();if(!(until>0)||d<=0){if(grid)grid.hidden=true;if(done)done.hidden=false;return;}var t=Math.floor(d/1000),days=Math.floor(t/86400),h=Math.floor((t%86400)/3600),m=Math.floor((t%3600)/60),sec=t%60;if(grid)grid.innerHTML="<span>"+days+"д</span><span>"+h+"ч</span><span>"+m+"м</span><span>"+sec+"с</span>";}tick();setInterval(tick,1000);})();</script></section>` },
+    // Таймер (v3.0): дата выбирается календарём (datetime-local), часовой пояс — посетителя.
+    // Скрипт встроен в блок: работает на опубликованном сайте без внешних библиотек.
+    countdown: { label: "Таймер", def: { title: "До старта", until: "2027-01-01T00:00", doneText: "Стартовали!" },
+      fields: [["title", "text", "Заголовок"], ["until", "datetime", "Дата и время окончания"], ["doneText", "text", "Текст после окончания"]],
+      html: (d) => `<section class="b b-countdown" data-until="${esc(d.until)}"><div class="in"><h2>${esc(d.title)}</h2><div class="countdown-grid" data-countdown role="timer" aria-label="${esc(d.title)}"><div class="cd-unit"><b>--</b><small>дней</small></div><div class="cd-unit"><b>--</b><small>часов</small></div><div class="cd-unit"><b>--</b><small>минут</small></div><div class="cd-unit"><b>--</b><small>секунд</small></div></div><p class="countdown-done" hidden>${esc(d.doneText)}</p></div>
+<script>(function(){var s=document.currentScript&&document.currentScript.previousElementSibling;if(!s)return;var root=s.closest("[data-until]")||s;var until=Date.parse(root.getAttribute("data-until")||"");var grid=root.querySelector("[data-countdown]");var done=root.querySelector(".countdown-done");function plural(n,a){var m=n%100,k=n%10;return m>10&&m<20?a[2]:k===1?a[0]:k>1&&k<5?a[1]:a[2];}var W=[["день","дня","дней"],["час","часа","часов"],["минута","минуты","минут"],["секунда","секунды","секунд"]];function pad(n){return n<10?"0"+n:String(n);}function tick(){var d=until-Date.now();if(!(until>0)||d<=0){if(grid)grid.hidden=true;if(done)done.hidden=false;return false;}var t=Math.floor(d/1000),v=[Math.floor(t/86400),Math.floor((t%86400)/3600),Math.floor((t%3600)/60),t%60];var u=grid.children;for(var i=0;i<4;i++){u[i].firstChild.textContent=i?pad(v[i]):String(v[i]);u[i].lastChild.textContent=plural(v[i],W[i]);}return true;}if(tick()){var timer=setInterval(function(){if(!tick())clearInterval(timer);},1000);}})();</script></section>` },
     slider: { label: "Слайдер", def: { title: "Галерея", items: "Кадр 1 | Короткий текст\nКадр 2 | Ещё текст\nКадр 3 | И ещё" },
       fields: [["title", "text", "Заголовок"], ["items", "textarea", "Слайды (заголовок | текст)"]],
       html: (d) => { const slides = lines(d.items).map((it, i) => `<div class="slide${i === 0 ? " is-on" : ""}"><strong>${esc(it.title)}</strong><p>${esc(it.text)}</p></div>`).join(""); return `<section class="b b-slider"><div class="in"><h2>${esc(d.title)}</h2><div class="slides" data-slider>${slides}</div></div></section>`; } },
@@ -115,7 +141,7 @@ body{font-family:var(--font-body);color:var(--c-text);background:var(--c-bg)}
 .b-hero{background:var(--c-primary)}
 .b-features li{border-left-color:var(--c-accent)}
 .b-footer{background:color-mix(in srgb,var(--c-primary) 85%,#000);color:#cfc8d8}
-.b-footer a{color:var(--c-accent)}.b-map .map-frame,.b-video .video-frame{overflow:hidden;border-radius:16px;box-shadow:var(--shadow)}.b-video .video-frame{position:relative;padding-top:56.25%}.b-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.b-countdown .countdown-grid{display:flex;gap:12px;flex-wrap:wrap;font-size:1.4em;font-weight:700}.b-slider .slides{display:grid;gap:12px}.b-slider .slide{padding:18px;border:1px solid rgba(0,0,0,.08);border-radius:14px;background:rgba(255,255,255,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}.b-slider .slide.is-on{box-shadow:0 10px 28px rgba(0,0,0,.08)}.b-reviews .reviews-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.b-reviews .review{margin:0;padding:16px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid rgba(0,0,0,.06);backdrop-filter:blur(10px)}.b-reviews figcaption{margin-top:8px;font-size:13px;opacity:.75}.b-faq .faq-item{border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:10px 14px;margin:8px 0;background:rgba(255,255,255,.45);backdrop-filter:blur(10px)}.b-faq summary{cursor:pointer;font-weight:600}.b-faq .faq-a{margin-top:8px;opacity:.85;font-size:14px}
+.b-footer a{color:var(--c-accent)}.countdown-grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.cd-unit{min-width:84px;padding:14px 12px;border-radius:16px;background:color-mix(in srgb,var(--c-primary) 8%,transparent);border:1px solid color-mix(in srgb,var(--c-accent) 35%,transparent);text-align:center}.cd-unit b{display:block;font-size:clamp(26px,6vw,40px);line-height:1.1;font-variant-numeric:tabular-nums}.cd-unit small{display:block;margin-top:4px;font-size:12px;opacity:.7}.countdown-done{text-align:center;font-size:1.25em;font-weight:700}.b-map .map-caption{margin:12px 0 0;font-size:14px;opacity:.8}.b-map .map-link{color:var(--c-accent);font-weight:600}@media(max-width:480px){.cd-unit{min-width:calc(50% - 6px)}}.b-map .map-frame,.b-video .video-frame{overflow:hidden;border-radius:16px;box-shadow:var(--shadow)}.b-video .video-frame{position:relative;padding-top:56.25%}.b-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.b-countdown .countdown-grid{display:flex;gap:12px;flex-wrap:wrap;font-size:1.4em;font-weight:700}.b-slider .slides{display:grid;gap:12px}.b-slider .slide{padding:18px;border:1px solid rgba(0,0,0,.08);border-radius:14px;background:rgba(255,255,255,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}.b-slider .slide.is-on{box-shadow:0 10px 28px rgba(0,0,0,.08)}.b-reviews .reviews-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.b-reviews .review{margin:0;padding:16px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid rgba(0,0,0,.06);backdrop-filter:blur(10px)}.b-reviews figcaption{margin-top:8px;font-size:13px;opacity:.75}.b-faq .faq-item{border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:10px 14px;margin:8px 0;background:rgba(255,255,255,.45);backdrop-filter:blur(10px)}.b-faq summary{cursor:pointer;font-weight:600}.b-faq .faq-a{margin-top:8px;opacity:.85;font-size:14px}
 .site-nav{background:color-mix(in srgb,var(--c-primary) 90%,#000)}
 .site-nav a{color:var(--c-accent)}
 .site-nav a[aria-current]{border-bottom-color:var(--c-accent)}
