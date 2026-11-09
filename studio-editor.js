@@ -46,7 +46,6 @@
     const pick = (b.type === "buttons" && key === "items") || (b.type === "footer" && key === "links") ? "line" : (b.type === "hero" && key === "buttonUrl" ? "set" : "");
     const picker = pick ? `<select class="ed-pick" data-pick="${pick}" data-b="${b.id}" data-pf="${key}" aria-label="Вставить ссылку на страницу"><option value="">+ Ссылка на страницу сайта…</option>${cur.pages.map(p => `<option value="${esc(X.fileName(p))}">${esc(p.title)}</option>`).join("")}</select>` : "";
     if (kind === "textarea" || kind === "lines") return `<label>${esc(label)}<textarea rows="${kind === "lines" ? 5 : 3}" ${a}>${esc(v)}</textarea>${kind === "lines" ? "<small>Каждая строка: Заголовок | Описание (или адрес)</small>" : ""}</label>${picker}`;
-    if (kind === "datetime") return `<label>${esc(label)}<input type="datetime-local" ${a} value="${esc(String(v || "").slice(0, 16))}"></label>`;
     if (kind === "image") return `<label>${esc(label)}<select ${a}><option value="">— не выбрано —</option>${media.map(m => `<option value="${esc(m.id)}"${m.id === v ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</select></label>`;
     if (kind === "images") return `<fieldset><legend>${esc(label)}</legend>${media.length ? media.map(m => `<label class="ed-check"><input type="checkbox" data-f="${key}" data-b="${b.id}" data-v="${esc(m.id)}"${(v || []).includes(m.id) ? " checked" : ""}>${esc(m.name)}</label>`).join("") : "<small>Сначала загрузите изображения в медиатеку.</small>"}</fieldset>`;
     return `<label>${esc(label)}<input type="text" ${a} value="${esc(v)}"></label>${picker}`;
@@ -89,7 +88,6 @@
       </div>
       <label class="ed-check ed-navopt"><input type="checkbox" id="ed-nav"${cur.settings.nav ? " checked" : ""}> Меню навигации на всех страницах сайта</label>
       <div class="ed-design ed-design-wide">
-        <label class="ed-span-2">Адрес сайта для sitemap.xml и robots.txt<input type="url" id="ed-site-url" maxlength="200" placeholder="https://example.com/" inputmode="url" autocapitalize="none" value="${esc(cur.settings.siteUrl || "")}"><small>Нужен поисковикам: ссылки в карте сайта должны быть полными.</small></label>
         <label>Название в шапке<input type="text" id="ed-header-brand" maxlength="60" placeholder="Как в меню" value="${esc(cur.settings.headerBrand || "")}"></label>
         <label>Текст общего подвала<input type="text" id="ed-footer-text" maxlength="120" placeholder="© Название сайта" value="${esc(cur.settings.footerText || "")}"></label>
         <label class="ed-span-2">Ссылки подвала (Название | адрес, по строке)<textarea id="ed-footer-links" rows="3" placeholder="Контакты | contacts.html">${esc(cur.settings.footerLinks || "")}</textarea></label>
@@ -179,7 +177,6 @@
 
   function onInput(e) {
     if (e.target.id === "ed-nav") { cur.settings.nav = e.target.checked; changed(); schedulePreview(); return; }
-    if (e.target.id === "ed-site-url") { cur.settings.siteUrl = e.target.value.trim(); changed(); return; }
     if (e.target.id === "ed-header-brand") { cur.settings.headerBrand = e.target.value; changed(); schedulePreview(); return; }
     if (e.target.id === "ed-footer-text") { cur.settings.footerText = e.target.value; changed(); schedulePreview(); return; }
     if (e.target.id === "ed-footer-links") { cur.settings.footerLinks = e.target.value; changed(); schedulePreview(); return; }
