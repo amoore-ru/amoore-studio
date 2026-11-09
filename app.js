@@ -844,7 +844,7 @@ function renderMedia() {
       <button class="media-preview-button" type="button"
         data-media-preview="${escapeHTML(item.id)}"
         aria-label="Просмотреть ${escapeHTML(item.name)}">
-        <img loading="lazy" decoding="async" src="${trackObjectUrl(item.blob)}" alt="${escapeHTML(item.name)}">
+        <img src="${trackObjectUrl(item.blob)}" alt="${escapeHTML(item.name)}">
       </button>
       <div class="media-item-info">
         <span title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</span>
@@ -963,7 +963,7 @@ function openImagePreview(item) {
   modal.innerHTML = `
     <div class="media-lightbox" role="dialog" aria-modal="true">
       <button type="button" class="media-lightbox-close" aria-label="Закрыть">×</button>
-      <img loading="lazy" decoding="async" src="${url}" alt="${escapeHTML(item.name)}">
+      <img src="${url}" alt="${escapeHTML(item.name)}">
       <p>${escapeHTML(item.name)}</p>
     </div>
   `;
@@ -1088,6 +1088,7 @@ function initApp() {
   renderTemplates();
   refreshMedia();
 
+  console.info("amoore Studio 3.0 (этап 4–5 — дизайн и версии) initialized");
 }
 
 if (document.readyState === "loading") {

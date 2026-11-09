@@ -62,6 +62,30 @@
     return [];
   }
 
+  // Нормализация адреса сайта: только http(s), без query/hash, обязательный завершающий «/».
+  function normalizeSiteUrl(raw) {
+    try {
+      const u = new URL(String(raw || "").trim());
+      if (u.protocol !== "https:" && u.protocol !== "http:") return "";
+      u.search = ""; u.hash = "";
+      let out = u.href; if (!out.endsWith("/")) out += "/";
+      return out;
+    } catch (e) { return ""; }
+  }
+  const xmlEsc = v => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  // pageNames: ["index.html", "menu.html"...]. now — для детерминированных тестов.
+  function seoFiles(pageNames, siteUrl, now) {
+    const base = normalizeSiteUrl(siteUrl), placeholder = !base, root = base || "https://YOUR-DOMAIN.example/";
+    const day = (now instanceof Date ? now : new Date()).toISOString().slice(0, 10);
+    const loc = n => n === "index.html" ? root : root + encodeURI(n);        // главная — корень сайта
+    const rows = pageNames.map(n => `  <url>\n    <loc>${xmlEsc(loc(n))}</loc>\n    <lastmod>${day}</lastmod>\n    <priority>${n === "index.html" ? "1.0" : "0.8"}</priority>\n  </url>`);
+    const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>']
+      .concat(placeholder ? ["<!-- Замените YOUR-DOMAIN.example на адрес сайта (Настройки сайта → «Адрес сайта») и скачайте архив заново -->"] : [])
+      .concat(['<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'], rows, ["</urlset>", ""]).join("\n");
+    const robots = ["User-agent: *", "Allow: /", "", "Sitemap: " + root + "sitemap.xml", ""].join("\n");
+    return { sitemap, robots, placeholder, base: root };
+  }
+
   // images: [{id, name, type, bytes}] — только реально нужные файлы
   function buildSite(project, images) {
     const pages = project.pages || [];
@@ -83,20 +107,15 @@
     pages.forEach(p => (p.blocks || []).forEach(b => blockLinks(b).forEach(l => { const m = pageLink.exec(String(l || "").trim()); if (m && !names.has(m[1].toLowerCase() + ".html")) brokenLinks.push({ page: p.title, link: l }); })));
     const cssText = B.fullCSS ? B.fullCSS(project.settings) : B.CSS;
     const pageNames = pageFiles.map(f => f.name).filter(n => n.endsWith('.html'));
-    const sitemap = [
-      '<?xml version="1.0" encoding="UTF-8"?>',
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      ...pageNames.map(n => `  <url><loc>./${n}</loc></url>`),
-      '</urlset>',
-      ''
-    ].join('\n');
-    const robots = ['User-agent: *', 'Allow: /', 'Sitemap: ./sitemap.xml', ''].join('\n');
+    // sitemap.xml и robots.txt (v3.0): полные адреса из настройки «Адрес сайта»; без неё — понятная заглушка
+    const seo = seoFiles(pageNames, project.settings && project.settings.siteUrl);
+    const sitemap = seo.sitemap, robots = seo.robots;
     const files = pageFiles.concat(
       [{ name: "assets/styles.css", data: enc(cssText) }],
       imgFiles,
       [{ name: "sitemap.xml", data: enc(sitemap) }, { name: "robots.txt", data: enc(robots) }]
     );
-    return { files, warnings: { missingImages, brokenLinks }, pages: pages.length, images: imgFiles.length };
+    return { files, warnings: { missingImages, brokenLinks, sitemapPlaceholder: seo.placeholder }, pages: pages.length, images: imgFiles.length };
   }
 
   // Предпросмотр всего сайта одним документом: страницы переключаются скриптом, внутри изолированного iframe.
@@ -112,7 +131,7 @@
     return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${B.esc(project.name)}</title><style>${css}</style></head><body>${body}<div data-page="__missing" hidden><section class="b b-text"><div class="in"><h2>Такой страницы нет в проекте</h2><p>Проверьте адрес ссылки.</p></div></section></div><script>${script}</script></body></html>`;
   }
 
-  const api = { crc32, buildZip, buildSite, siteDoc, imageIds, imageName, fileName, blockLinks };
+  const api = { crc32, buildZip, buildSite, siteDoc, imageIds, imageName, fileName, blockLinks, seoFiles, normalizeSiteUrl };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   /* ---------- браузерная часть ---------- */
@@ -126,6 +145,7 @@
     const w = res.warnings, lines = [];
     if (w.missingImages.length) lines.push("Не найдено изображений в медиатеке: " + w.missingImages.length + " (они не попали в сайт).");
     w.brokenLinks.forEach(l => lines.push(`Страница «${l.page}»: ссылка ${l.link} ведёт на несуществующую страницу.`));
+    if (w.sitemapPlaceholder) lines.push("В sitemap.xml и robots.txt стоит адрес-заглушка YOUR-DOMAIN.example: укажите «Адрес сайта» в настройках сайта и скачайте архив заново.");
     S.toast(`${what}: страниц ${res.pages}, изображений ${res.images}`);
     if (lines.length) alert("Сайт скачан, но есть замечания:\n• " + lines.join("\n• "));
   }
