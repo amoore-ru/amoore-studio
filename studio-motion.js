@@ -187,26 +187,6 @@
     });
   }
 
-  function initAdaptiveHeader() {
-    const topbar = $(".topbar");
-    if (!topbar) return;
-
-    let inner = $(".topbar-inner", topbar);
-    if (!inner) {
-      inner = document.createElement("div");
-      inner.className = "topbar-inner";
-      while (topbar.firstChild) inner.appendChild(topbar.firstChild);
-      topbar.appendChild(inner);
-    }
-
-    if (!("ResizeObserver" in window)) return;
-    const ro = new ResizeObserver(() => {
-      const overflow = inner.scrollWidth > inner.clientWidth + 4;
-      topbar.classList.toggle("wrapped", overflow);
-    });
-    ro.observe(inner);
-  }
-
   function initLazyImages() {
     $$("img:not([loading])").forEach((img) => {
       img.setAttribute("loading", "lazy");
@@ -225,7 +205,6 @@
     initParallax();
     initParticles();
     initPauseOffscreen();
-    initAdaptiveHeader();
     refresh();
 
     const grid = $("#projects-grid");

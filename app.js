@@ -7,8 +7,7 @@
 
 const KEYS = {
   projects: "amoore-studio-projects-v2",
-  workspace: "amoore-studio-workspace-v2",
-  theme: "amoore-studio-theme-v2"
+  workspace: "amoore-studio-workspace-v2"
 };
 
 const DB_NAME = "amoore-studio-database";
@@ -116,42 +115,21 @@ function saveProjects() {
 }
 
 /* -------------------- THEME -------------------- */
+// Тема живёт в amoore-ux.js (localStorage["theme"], общая для всей экосистемы); здесь — только отражение в интерфейсе Студии.
 
-function applyTheme(theme) {
-  const selected = theme === "dark" ? "dark" : "light";
-
-  document.body.classList.toggle("dark", selected === "dark");
-
-  const toggle = $("#theme-toggle");
-  if (toggle) {
-    toggle.textContent = selected === "dark" ? "☾" : "☼";
-    toggle.setAttribute(
-      "aria-label",
-      selected === "dark" ? "Включить светлую тему" : "Включить тёмную тему"
-    );
-  }
-
+function syncTheme() {
+  const dark = (window.amooreUX ? window.amooreUX.getTheme() : "dark") === "dark";
+  document.body.classList.toggle("dark", dark);
   $$("[data-theme-choice]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.themeChoice === selected
-    );
+    button.classList.toggle("active", button.dataset.themeChoice === (dark ? "dark" : "light"));
   });
-
-  localStorage.setItem(KEYS.theme, selected);
 }
 
 function initTheme() {
-  applyTheme(localStorage.getItem(KEYS.theme) || "light");
-
-  $("#theme-toggle")?.addEventListener("click", () => {
-    applyTheme(document.body.classList.contains("dark") ? "light" : "dark");
-  });
-
+  syncTheme();
+  document.addEventListener("amoore:theme", syncTheme);
   $$("[data-theme-choice]").forEach(button => {
-    button.addEventListener("click", () => {
-      applyTheme(button.dataset.themeChoice);
-    });
+    button.addEventListener("click", () => window.amooreUX?.setTheme(button.dataset.themeChoice));
   });
 }
 
@@ -159,7 +137,7 @@ function initTheme() {
 
 function initWorkspace() {
   const input = $("#workspace-name-input");
-  const label = $("#sidebar-workspace-name");
+  const label = $("#workspace-name-label");
   if (!input || !label) return;
 
   const name = localStorage.getItem(KEYS.workspace) || "Моё пространство";
@@ -182,14 +160,6 @@ function initWorkspace() {
 
 /* -------------------- NAVIGATION -------------------- */
 
-const viewTitles = {
-  projects: "Проекты",
-  templates: "Шаблоны",
-  media: "Медиатека",
-  settings: "Настройки",
-  "project-detail": "Управление проектом"
-};
-
 function showView(name) {
   const target = $(`#view-${name}`);
   if (!target) return;
@@ -197,12 +167,9 @@ function showView(name) {
   $$(".view").forEach(view => view.classList.remove("active"));
   target.classList.add("active");
 
-  $$(".nav-item").forEach(button => {
+  $$(".ux-tab").forEach(button => {
     button.classList.toggle("active", button.dataset.view === name);
   });
-
-  const breadcrumb = $("#breadcrumb-current");
-  if (breadcrumb) breadcrumb.textContent = viewTitles[name] || "amoore Studio";
 
   if (name === "projects") renderProjects();
   if (name === "templates") renderTemplates();
@@ -210,22 +177,11 @@ function showView(name) {
 }
 
 function initNavigation() {
-  const mobileMenu = $("#studio-mobile-menu");
-  mobileMenu?.addEventListener("click", () => {
-    const open = document.querySelector(".sidebar")?.classList.toggle("mobile-open") || false;
-    mobileMenu.setAttribute("aria-expanded", String(open));
-    mobileMenu.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
-  });
-  $$(".nav-item[data-view]").forEach(button => {
-    button.addEventListener("click", () => {
-      showView(button.dataset.view);
-      document.querySelector(".sidebar")?.classList.remove("mobile-open");
-      mobileMenu?.setAttribute("aria-expanded", "false");
-      mobileMenu?.setAttribute("aria-label", "Открыть меню");
-    });
+  $$(".ux-tab[data-view]").forEach(button => {
+    button.addEventListener("click", () => showView(button.dataset.view));
   });
 
-  $(".brand")?.addEventListener("click", event => {
+  $(".ux-logo")?.addEventListener("click", event => {
     event.preventDefault();
     showView("projects");
   });
@@ -254,10 +210,10 @@ function initNavigation() {
 function updateCounters() {
   const count = projects.length;
 
-  const sidebarCount = $("#project-count");
+  const tabCount = $("#project-count");
   const headingCount = $("#projects-heading-count");
 
-  if (sidebarCount) sidebarCount.textContent = count;
+  if (tabCount) tabCount.textContent = count;
   if (headingCount) headingCount.textContent = count;
 }
 
@@ -844,7 +800,7 @@ function renderMedia() {
       <button class="media-preview-button" type="button"
         data-media-preview="${escapeHTML(item.id)}"
         aria-label="Просмотреть ${escapeHTML(item.name)}">
-        <img src="${trackObjectUrl(item.blob)}" alt="${escapeHTML(item.name)}">
+        <img loading="lazy" decoding="async" src="${trackObjectUrl(item.blob)}" alt="${escapeHTML(item.name)}">
       </button>
       <div class="media-item-info">
         <span title="${escapeHTML(item.name)}">${escapeHTML(item.name)}</span>
@@ -963,7 +919,7 @@ function openImagePreview(item) {
   modal.innerHTML = `
     <div class="media-lightbox" role="dialog" aria-modal="true">
       <button type="button" class="media-lightbox-close" aria-label="Закрыть">×</button>
-      <img src="${url}" alt="${escapeHTML(item.name)}">
+      <img loading="lazy" decoding="async" src="${url}" alt="${escapeHTML(item.name)}">
       <p>${escapeHTML(item.name)}</p>
     </div>
   `;
