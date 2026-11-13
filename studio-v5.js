@@ -1,4 +1,4 @@
-/* amoore Studio 2.0 — v5.1.0: ✨ AI-копирайтер (Edge Function ai-copy → Groq), генерация OG-картинки и фона (Pollinations.ai). */
+/* amoore Studio 2.0 — v5.2.0: ✨ AI-копирайтер (Edge Function ai-copy → Groq), генерация OG-картинки и фона (Pollinations.ai). */
 (function () {
   "use strict";
   const S = window.AmooreStudio; if (!S) return;
@@ -71,4 +71,18 @@
     if (e.target.id === "ed-seo-desc") $("#ed-seo-desc-n").textContent = e.target.value.length + "/160";
   });
   decorate();
+})();
+
+/* v5.2: «Настройки → Профиль» — единый профиль amoore ID (аватарка, ник, привязка Телеграма), как на сайте и в админке */
+(function () {
+  var mounted = false;
+  function mount() {
+    var host = document.getElementById("studio-profile-host"); if (!host || !window.amooreID) return;
+    try { amooreID.renderProfile(host, "profile").then(function (card) {
+      if (!card) host.innerHTML = '<p class="muted">Войдите через amoore ID, чтобы видеть профиль. Студия работает и без входа.</p>';
+      else mounted = true; }).catch(function () { host.innerHTML = '<p class="muted">Профиль временно недоступен.</p>'; }); } catch (e) {}
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest('[data-settings-tab="account"]'); if (t && !mounted) setTimeout(mount, 0);
+  });
 })();

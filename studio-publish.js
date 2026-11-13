@@ -90,6 +90,8 @@
     saveMeta({ lastCommit: r.commit, lastAt: new Date().toISOString(), shas: Object.fromEntries(r.newBase) });
     const left = pl.conflicts.filter(x => !overwrite.includes(x)).length, a = `https://github.com/${cfg.owner}/${cfg.repo}/commit/${r.commit}`;
     log("", "", `Опубликовано: изменено ${r.uploaded.length}, удалено ${r.deleted.length}. <a href="${esc(a)}" target="_blank" rel="noopener noreferrer">Посмотреть коммит</a>. Сайт на GitHub Pages обновится примерно через минуту.${left ? " Конфликтных файлов оставлено: " + left + "." : ""}`);
+    try { const pages = cfg.repo.toLowerCase() === (cfg.owner + ".github.io").toLowerCase() ? `https://${cfg.owner}.github.io/` : `https://${cfg.owner}.github.io/${cfg.repo}/`;
+      if (window.amooreID && amooreID.registerSite) amooreID.registerSite(cfg.repo, pages).catch(() => {}); } catch (e) { /* профиль необязателен */ }
     const st = $("#gh-status"); if (st) st.textContent = `Последняя публикация: ${new Date().toLocaleString("ru-RU")} · ${cfg.full}`;
   }
 
