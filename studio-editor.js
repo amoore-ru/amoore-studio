@@ -94,6 +94,13 @@
         <label>Текст общего подвала<input type="text" id="ed-footer-text" maxlength="120" placeholder="© Название сайта" value="${esc(cur.settings.footerText || "")}"></label>
         <label class="ed-span-2">Ссылки подвала (Название | адрес, по строке)<textarea id="ed-footer-links" rows="3" placeholder="Контакты | contacts.html">${esc(cur.settings.footerLinks || "")}</textarea></label>
       </div>
+      <h2 class="ed-sub">SEO и превью в Telegram</h2>
+      <div class="ed-design ed-design-wide">
+        <label class="ed-span-2">Meta-title <small id="ed-seo-title-n"></small><input type="text" id="ed-seo-title" maxlength="70" placeholder="До 60–70 символов" value="${esc(cur.settings.seoTitle || "")}"></label>
+        <label class="ed-span-2">Meta-description <small id="ed-seo-desc-n"></small><textarea id="ed-seo-desc" rows="3" maxlength="160" placeholder="До 160 символов">${esc(cur.settings.seoDescription || "")}</textarea></label>
+        <label class="ed-span-2">OpenGraph-картинка (https, 1200×630)<input type="url" id="ed-og-image" maxlength="500" placeholder="https://…" inputmode="url" autocapitalize="none" value="${esc(cur.settings.ogImage || "")}"></label>
+        <div class="ed-span-2"><button type="button" class="secondary-button" id="ed-og-gen">✨ Сгенерировать OG-картинку</button> <img id="ed-og-prev" alt="" loading="lazy" hidden style="max-width:100%;border-radius:12px;margin-top:8px"></div>
+      </div>
       <details class="ed-advanced"><summary>Свой CSS</summary>
         <textarea id="ed-custom-css" rows="6" placeholder="/* Дополнительные стили сайта */">${esc(cur.settings.customCss || "")}</textarea>
       </details>
@@ -182,6 +189,9 @@
     if (e.target.id === "ed-site-url") { cur.settings.siteUrl = e.target.value.trim(); changed(); return; }
     if (e.target.id === "ed-header-brand") { cur.settings.headerBrand = e.target.value; changed(); schedulePreview(); return; }
     if (e.target.id === "ed-footer-text") { cur.settings.footerText = e.target.value; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-seo-title") { cur.settings.seoTitle = e.target.value; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-seo-desc") { cur.settings.seoDescription = e.target.value; changed(); schedulePreview(); return; }
+    if (e.target.id === "ed-og-image") { cur.settings.ogImage = e.target.value.trim(); changed(); schedulePreview(); return; }
     if (e.target.id === "ed-footer-links") { cur.settings.footerLinks = e.target.value; changed(); schedulePreview(); return; }
     if (e.target.id === "ed-primary") { cur.settings.primary = e.target.value; changed(); schedulePreview(); return; }
     if (e.target.id === "ed-accent") { cur.settings.accent = e.target.value; changed(); schedulePreview(); return; }

@@ -168,9 +168,12 @@ ${safeCustom}`;
     const customJs = typeof settings.customJs === "string" && settings.customJs.trim()
       ? `<script>${settings.customJs.replace(/<\/script/gi, "<\\/script")}</script>`
       : "";
-    const title = `${esc(page.title)}${site ? " — " + esc(site) : ""}`;
+    const seoTitle = typeof settings.seoTitle === "string" ? settings.seoTitle.trim().slice(0, 70) : "";
+    const title = seoTitle ? esc(seoTitle) : `${esc(page.title)}${site ? " — " + esc(site) : ""}`;
     const desc = esc((settings.seoDescription || page.title || site || "").toString().slice(0, 160));
-    const og = `<meta name="description" content="${desc}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website">`;
+    const ogUrl = typeof settings.ogImage === "string" && /^https:\/\//i.test(settings.ogImage.trim()) ? esc(settings.ogImage.trim()) : "";
+    const og = `<meta name="description" content="${desc}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website">` +
+      (ogUrl ? `<meta property="og:image" content="${ogUrl}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${ogUrl}">` : "");
     return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>${og}${css}</head><body>${nav}${body}${footer}${customJs}</body></html>`;
   }
 
