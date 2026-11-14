@@ -1,4 +1,4 @@
-/* amoore Studio 2.0 — v5.2.0: ✨ AI-копирайтер (Edge Function ai-copy → Groq), генерация OG-картинки и фона (Pollinations.ai). */
+/* amoore Studio 2.0 — v5.3.0: ✨ AI-копирайтер (Edge Function ai-copy → Groq), генерация OG-картинки и фона (Pollinations.ai). */
 (function () {
   "use strict";
   const S = window.AmooreStudio; if (!S) return;
@@ -73,16 +73,28 @@
   decorate();
 })();
 
-/* v5.2: «Настройки → Профиль» — единый профиль amoore ID (аватарка, ник, привязка Телеграма), как на сайте и в админке */
+/* v5.3: «Настройки → Профиль» — единый профиль amoore ID (аватарка, ник, привязка Телеграма), как на сайте и в админке.
+   Без входа показываем кнопку «Войти» (то же окно входа по 6-значному коду) и объясняем, зачем он нужен. */
 (function () {
   var mounted = false;
+  function guest(host) {
+    host.textContent = "";
+    var box = document.createElement("div"); box.className = "aid-guest";
+    var p = document.createElement("p"); p.className = "muted";
+    p.textContent = "Войдите в amoore ID, чтобы синхронизировать сайты и профиль между Студией, лендингом и админкой. Мы пришлём 6-значный код на почту — пароль не нужен.";
+    var b = document.createElement("button"); b.type = "button"; b.className = "primary-button"; b.id = "studio-login-btn"; b.textContent = "Войти";
+    b.addEventListener("click", function () { if (window.amooreID && amooreID.openLogin) amooreID.openLogin(); });
+    box.appendChild(p); box.appendChild(b); host.appendChild(box);
+  }
   function mount() {
-    var host = document.getElementById("studio-profile-host"); if (!host || !window.amooreID) return;
+    var host = document.getElementById("studio-profile-host"); if (!host) return;
+    if (!window.amooreID) { guest(host); return; }
     try { amooreID.renderProfile(host, "profile").then(function (card) {
-      if (!card) host.innerHTML = '<p class="muted">Войдите через amoore ID, чтобы видеть профиль. Студия работает и без входа.</p>';
-      else mounted = true; }).catch(function () { host.innerHTML = '<p class="muted">Профиль временно недоступен.</p>'; }); } catch (e) {}
+      if (!card) { mounted = false; guest(host); } else mounted = true; }).catch(function () { host.innerHTML = '<p class="muted">Профиль временно недоступен.</p>'; }); } catch (e) {}
   }
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest('[data-settings-tab="account"]'); if (t && !mounted) setTimeout(mount, 0);
   });
+  // после входа/выхода перерисовываем профиль и сообщаем Студии
+  document.addEventListener("amoore:login", function () { mounted = false; mount(); });
 })();
