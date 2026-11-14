@@ -2315,3 +2315,11 @@ img, video, canvas, iframe { max-width: 100%; }
 /* v4.3 POLISH: боковой панели больше нет — навигация в единой шапке .ux-topbar (amoore-theme.css) */
 .app-shell { min-height: 100vh; }
 .main { min-width: 0; min-height: calc(100vh - 64px); }
+
+/* ===== v5.4 TITAN: настройки студии — одна строка вкладок, без переносов ===== */
+@media (max-width: 760px) {
+  .settings-sidebar { display: flex !important; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; gap: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .settings-sidebar::-webkit-scrollbar { display: none; }
+  .settings-tab { flex: 0 0 auto; white-space: nowrap; }
+  #settings-account > h2 { display: none; }
+}
