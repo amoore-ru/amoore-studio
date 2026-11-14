@@ -112,8 +112,8 @@ t("sitemap из реального проекта — валидный XML", () 
   const r = E.buildSite(proj({ siteUrl: "https://x.ru" }), []);
   require("child_process").execSync("python3 -c \"import sys,xml.dom.minidom as m;m.parseString(sys.stdin.buffer.read())\"", { input: text(r, "sitemap.xml") });
 });
-t("версия экосистемы в core = 5.3.0", () => {
+t("версия экосистемы в core = 5.5.0", () => {
   const c = require("fs").readFileSync(__dirname + "/amoore-core.js", "utf8");
-  assert(/var AMOORE_VERSION = '5.4.0'/.test(c));
+  assert(/var AMOORE_VERSION = '5.5.0'/.test(c));
 });
 console.log(fail ? `\n${fail} FAILED` : "\nall ok"); process.exit(fail ? 1 : 0);
