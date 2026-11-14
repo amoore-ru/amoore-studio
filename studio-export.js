@@ -1,4 +1,4 @@
-/* amoore Studio — предпросмотр сайта и экспорт (HTML, ZIP). Подключается после studio-blocks.js и app.js. */
+/* amoore studio — предпросмотр сайта и экспорт (HTML, ZIP). Подключается после studio-blocks.js и app.js. */
 (function (root) {
   "use strict";
   const B = root.StudioBlocks || (typeof require !== "undefined" ? require("./studio-blocks.js") : null);

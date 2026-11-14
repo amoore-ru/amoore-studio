@@ -1,4 +1,4 @@
-# amoore Studio v3.0.0 «Singularity»
+# amoore studio v3.0.0 «Singularity»
 
 - Блок **«Таймер»**: дата выбирается календарём, склонения (день/дня/дней), текст после окончания.
 - Блок **«Карта»**: координаты → OpenStreetMap (бесплатно, без ключей) или своя ссылка iframe (Яндекс/Google).
@@ -7,7 +7,7 @@
 
 ---
 
-# amoore Studio
+# amoore studio
 
 Локальный конструктор сайтов (Vanilla HTML/CSS/JS). Без бэкенда: localStorage + IndexedDB.
 
@@ -59,7 +59,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="amoore-core.js"></script>
 ```
-Управляется из админки amoore Dev. Эталон скрипта лежит в репозитории amoore-dev (`shared/amoore-core.js`).
+Управляется из админки amoore dev. Эталон скрипта лежит в репозитории amoore-dev (`shared/amoore-core.js`).
 Сам конструктор по-прежнему работает локально (localStorage + IndexedDB), без бэкенда.
 
 

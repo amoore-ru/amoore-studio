@@ -1,4 +1,4 @@
-/* amoore Studio — публикация сайта на GitHub, загрузка изменений и импорт репозитория (интерфейс). */
+/* amoore studio — публикация сайта на GitHub, загрузка изменений и импорт репозитория (интерфейс). */
 (function () {
   "use strict";
   const S = window.AmooreStudio, G = window.StudioGithub, SITE = window.StudioSite;

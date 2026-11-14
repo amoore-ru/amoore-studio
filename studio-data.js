@@ -1,4 +1,4 @@
-/* amoore Studio — слой данных: схема, миграции, история, резервные копии.
+/* amoore studio — слой данных: схема, миграции, история, резервные копии.
    Работает в браузере (после app.js) и в Node (для тестов). */
 (function (root) {
   "use strict";
@@ -85,7 +85,7 @@
   async function parseBackup(text) {
     const errors = []; let b;
     try { b = JSON.parse(text); } catch (e) { return { ok: false, errors: ["Файл не является корректным JSON"] }; }
-    if (!b || b.format !== FORMAT) return { ok: false, errors: ["Это не резервная копия amoore Studio"] };
+    if (!b || b.format !== FORMAT) return { ok: false, errors: ["Это не резервная копия amoore studio"] };
     if (typeof b.schema !== "number" || b.schema > SCHEMA) return { ok: false, errors: ["Копия создана более новой версией Studio"] };
     if (!Array.isArray(b.projects)) return { ok: false, errors: ["В копии нет списка проектов"] };
     const body = { workspace: b.workspace, projects: b.projects, images: b.images || [] };

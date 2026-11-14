@@ -1,4 +1,4 @@
-/* amoore Studio — Stage 2: Liquid Glass motion, fluid header, particles, performance */
+/* amoore studio — Stage 2: Liquid Glass motion, fluid header, particles, performance */
 (function () {
   "use strict";
 

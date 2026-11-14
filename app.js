@@ -1061,7 +1061,7 @@ function initApp() {
   renderTemplates();
   refreshMedia();
 
-  console.info("amoore Studio 3.0 (этап 4–5 — дизайн и версии) initialized");
+  console.info("amoore studio 3.0 (этап 4–5 — дизайн и версии) initialized");
 }
 
 if (document.readyState === "loading") {

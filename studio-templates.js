@@ -1,4 +1,4 @@
-/* amoore Studio — Этап 3: движок шаблонов.
+/* amoore studio — Этап 3: движок шаблонов.
    Шаблоны создают реальные страницы с блоками (StudioBlocks).
    Без DOM; работает после studio-blocks.js. */
 (function (root) {

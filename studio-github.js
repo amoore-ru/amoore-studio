@@ -1,4 +1,4 @@
-/* amoore Studio — публикация на GitHub и загрузка изменений (чистая логика, работает в браузере и в Node).
+/* amoore studio — публикация на GitHub и загрузка изменений (чистая логика, работает в браузере и в Node).
    Все изменения уходят ОДНИМ коммитом через Git Data API; файлы вне проекта Studio никогда не удаляются. */
 (function (root) {
   "use strict";
@@ -76,7 +76,7 @@
     await pool(up, 4, async p => { const s = ctx.local.get(p); blob.set(p, ctx.known.has(s) ? s : await client.createBlob(owner, repo, ctx.files.get(p))); });
     const entries = up.map(p => ({ path: pre + p, mode: "100644", type: "blob", sha: blob.get(p) })).concat(del.map(p => ({ path: pre + p, mode: "100644", type: "blob", sha: null })));
     const tree = await client.createTree(owner, repo, ctx.head.tree, entries);
-    const commit = await client.createCommit(owner, repo, opts.message || `Обновление сайта из amoore Studio: изменено ${up.length}, удалено ${del.length}`, tree, ctx.head.commit);
+    const commit = await client.createCommit(owner, repo, opts.message || `Обновление сайта из amoore studio: изменено ${up.length}, удалено ${del.length}`, tree, ctx.head.commit);
     await client.updateRef(owner, repo, branch, commit);
     const nb = new Map(ctx.base); for (const p of pl.same) nb.set(p, ctx.local.get(p)); for (const p of up) nb.set(p, ctx.local.get(p)); for (const p of del) nb.delete(p);
     return { commit, newBase: nb, uploaded: up, deleted: del };

@@ -1,4 +1,4 @@
-/* amoore Studio — редактор страниц и блоков (этап 2). Подключается после app.js и studio-blocks.js. */
+/* amoore studio — редактор страниц и блоков (этап 2). Подключается после app.js и studio-blocks.js. */
 (function () {
   "use strict";
   const S = window.AmooreStudio, B = window.StudioBlocks, X = window.StudioExport;

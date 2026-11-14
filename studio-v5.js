@@ -1,4 +1,4 @@
-/* amoore Studio 2.0 — v5.7.0: ✨ AI-копирайтер (Edge Function ai-copy → Groq), генерация OG-картинки и фона (Pollinations.ai). */
+/* amoore studio 2.0 — v5.7.1: ✨ AI-копирайтер (Edge Function ai-copy → Groq), генерация OG-картинки и фона (Pollinations.ai). */
 (function () {
   "use strict";
   const S = window.AmooreStudio; if (!S) return;
@@ -73,7 +73,7 @@
   decorate();
 })();
 
-/* v5.3: «Настройки → Профиль» — единый профиль amoore ID (аватарка, ник, привязка Телеграма), как на сайте и в админке.
+/* v5.3: «Настройки → Профиль» — единый профиль amoore id (аватарка, ник, привязка Телеграма), как на сайте и в админке.
    Без входа показываем кнопку «Войти» (то же окно входа по 6-значному коду) и объясняем, зачем он нужен. */
 (function () {
   var mounted = false;
@@ -81,7 +81,7 @@
     host.textContent = "";
     var box = document.createElement("div"); box.className = "aid-guest";
     var p = document.createElement("p"); p.className = "muted";
-    p.textContent = "Войдите в amoore ID, чтобы синхронизировать сайты и профиль между Студией, лендингом и админкой. Мы пришлём 6-значный код на почту — пароль не нужен.";
+    p.textContent = "Войдите в amoore id, чтобы синхронизировать сайты и профиль между Студией, лендингом и админкой. Мы пришлём 6-значный код на почту — пароль не нужен.";
     var b = document.createElement("button"); b.type = "button"; b.className = "primary-button"; b.id = "studio-login-btn"; b.textContent = "Войти";
     b.addEventListener("click", function () { if (window.amooreID && amooreID.openLogin) amooreID.openLogin(); });
     box.appendChild(p); box.appendChild(b); host.appendChild(box);
