@@ -1,4 +1,4 @@
-/* amoore studio 2.0 — v5.8.0: ✨ AI-копирайтер (Edge Function ai-copy → Groq), генерация OG-картинки и фона (Pollinations.ai). */
+/* amoore studio 2.0 — v5.9.0: ✨ AI-копирайтер (Edge Function ai-copy → Groq), генерация OG-картинки и фона (Pollinations.ai). */
 (function () {
   "use strict";
   const S = window.AmooreStudio; if (!S) return;
