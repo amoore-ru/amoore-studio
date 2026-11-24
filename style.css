@@ -2323,3 +2323,6 @@ img, video, canvas, iframe { max-width: 100%; }
   .settings-tab { flex: 0 0 auto; white-space: nowrap; }
   #settings-account > h2 { display: none; }
 }
+
+/* v6.1: заголовок на тёмном баннере — светлый (раньше наследовал тёмный цвет темы и не читался); перебивает общие h1–h3 из amoore-theme.css */
+html body .welcome-banner h2 { color: #F6F1E7 !important; -webkit-text-fill-color: #F6F1E7 !important; background: none !important; text-shadow: 0 1px 18px rgba(0, 0, 0, .35); }
