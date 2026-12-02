@@ -59,7 +59,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="amoore-core.js"></script>
 ```
-Управляется из админки amoore dev. Эталон скрипта лежит в репозитории amoore-dev (`shared/amoore-core.js`).
+Управляется из админки amoore Core. Эталон скрипта лежит в репозитории amoore-dev (`shared/amoore-core.js`).
 Сам конструктор по-прежнему работает локально (localStorage + IndexedDB), без бэкенда.
 
 
