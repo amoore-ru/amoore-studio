@@ -156,6 +156,48 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
+  // v6.3.2: после загрузки скрываем заставку (splash screen) и полностью удаляем её из DOM,
+  // чтобы невидимый слой с z-index: 10001 не перехватывал тач-события и не blokировал скролл на мобильных.
+  (function () {
+    var loader = document.getElementById('page-loader');
+    if (loader) {
+      function drop() {
+        loader.classList.add('hide');
+        setTimeout(function () { loader.remove(); }, 300);
+      }
+      if (document.readyState === 'complete' || document.readyState === 'interactive') drop();
+      else window.addEventListener('load', drop);
+    }
+  })();
+
+  // v6.3.2: плавная капсула-подложка под активной вкладкой нижней навигации (Telegram/Incy стиль)
+  (function () {
+    var capsule, nav, tabs = [];
+    function build() {
+      nav = document.querySelector('.ux-nav');
+      if (!nav || document.getElementById('ux-nav-capsule')) return;
+      capsule = document.createElement('span');
+      capsule.id = 'ux-nav-capsule';
+      capsule.className = 'ux-nav-capsule';
+      nav.insertBefore(capsule, nav.firstChild);
+      tabs = Array.prototype.slice.call(nav.querySelectorAll('.ux-tab'));
+      moveToActive();
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () { setTimeout(moveToActive, 40); });
+      });
+    }
+    function moveToActive() {
+      if (!capsule || tabs.length === 0) return;
+      var active = tabs.find(function (t) { return t.classList.contains('active') || t.getAttribute('aria-current') === 'page'; });
+      if (!active) active = tabs[0];
+      var rect = active.getBoundingClientRect();
+      var navRect = nav.getBoundingClientRect();
+      capsule.style.transform = 'translateY(-50%) translateX(' + (rect.left - navRect.left) + 'px)';
+      capsule.classList.add('active-indicator');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+  })();
+
   window.amooreUX = {
     version: '4.4',
     getTheme: getTheme, getThemePref: themePref, setTheme: setTheme, toggleTheme: toggleTheme,
