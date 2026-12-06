@@ -199,7 +199,7 @@ button{
   max-width: 560px;
 }
 .welcome-banner .eyebrow{
-  color: #d8c9e7;
+  color: #d8d8d8;
 }
 .welcome-banner h2 {
   margin: 0;
@@ -210,7 +210,7 @@ button{
 .welcome-banner p{
   max-width: 460px;
   margin: 10px 0 0;
-  color: #d1cbd9;
+  color: #d2d2d2;
   font-size: calc(13px * var(--fs, 1));
   line-height: 1.7;
 }
@@ -556,7 +556,7 @@ textarea::placeholder{
   overflow: hidden;
 }
 .tone-lilac{
-  background: #e8e0ed;
+  background: #e6e6e6;
 }
 .tone-sand{
   background: #e9e1d4;
@@ -565,7 +565,7 @@ textarea::placeholder{
   background: #dce7df;
 }
 .tone-blue{
-  background: #dedde7;
+  background: #e2e2e2;
 }
 .tone-dark{
   background: #202020;
@@ -586,7 +586,7 @@ textarea::placeholder{
   width: 48%;
   height: 5px;
   margin-bottom: 7px;
-  background: #b7a8c5;
+  background: #b6b6b6;
   border-radius: 4px;
 }
 .preview-line.long{
@@ -603,7 +603,7 @@ textarea::placeholder{
 .preview-blocks i{
   display: block;
   height: 31px;
-  background: #e8e3eb;
+  background: #e7e7e7;
   border-radius: 3px;
 }
 .template-card-body .template-use{
@@ -978,7 +978,7 @@ body.dark {
 }
 
 body.dark .welcome-banner p{
-  color: #d1c9dc;
+  color: #d2d2d2;
 }
 
 body.dark .secondary-button {
@@ -997,14 +997,14 @@ body.dark .tone-peach{
 }
 
 body.dark .preview-paper{
-  background: #f6f3f8;
+  background: #f5f5f5;
 }
 
 body.dark .preview-blocks i{
-  background: #e5dfea;
+  background: #e4e4e4;
 }
 body.dark .settings-tab.active{
-  color: #e4d4f4;
+  color: #e4e4e4;
   background: #171717;
   border-color: #363636;
 }
@@ -1391,15 +1391,15 @@ body.dark .active-pill{
    Светлая: нейтральная, чуть тёмно-фиолетового, тонкое золото.
    ========================================================= */
 :root {
-  --bg: #f6f5f9;
+  --bg: #f7f7f7;
   --surface: #ffffff;
   --surface-soft: #faf9fc;
-  --surface-hover: #f1eef6;
-  --border: #e7e3ee;
-  --border-strong: #d9d2e4;
+  --surface-hover: #f2f2f2;
+  --border: #e8e8e8;
+  --border-strong: #dbdbdb;
   --purple: #1b1b1b;
-  --purple-soft: #f0ebf7;
-  --purple-line: #cdbfdf;
+  --purple-soft: #f1f1f1;
+  --purple-line: #cfcfcf;
   --gold: #a8864a;
   --gold-text: #7b5f2c;
   --gold-hair: rgba(168, 134, 74, .42);
@@ -1410,9 +1410,9 @@ body.dark .active-pill{
 body.dark {
   --surface-soft: #0c0c0c;
   --surface-hover: #111111;
-  --text: #edf1fa;
-  --text-secondary: #b7c2db;
-  --text-muted: #8c98b6;
+  --text: #f3f3f3;
+  --text-secondary: #c9c9c9;
+  --text-muted: #a1a1a1;
   --border: #141414;
   --border-strong: #1f1f1f;
   --purple-soft: #121212;
@@ -1474,7 +1474,7 @@ body.dark .settings-menu {
   background: var(--surface);
   border-color: var(--border);
 }
-body.dark .settings-tab.active { color: #ddd2f6; background: #121212; border-color: var(--purple-line); }
+body.dark .settings-tab.active { color: #e4e4e4; background: #121212; border-color: var(--purple-line); }
 body.dark .welcome-banner {
   background: linear-gradient(135deg, #050505 0%, #0b0b0b 58%, #111111 100%);
   border-color: var(--gold-hair-soft);
@@ -1525,7 +1525,7 @@ body.dark input, body.dark select, body.dark textarea, body.dark #project-search
   border-color: var(--border-strong);
 }
 body.dark input::placeholder, body.dark textarea::placeholder {
-  color: #7f8bab;
+  color: #959595;
 }
 body.dark .empty-state, body.dark #projects-empty, body.dark #media-empty {
   background: var(--surface);
