@@ -1,6 +1,6 @@
 {
-  "name": "amoore studio",
-  "short_name": "Студия",
+  "name": "a. studio — конструктор сайтов",
+  "short_name": "a. studio",
   "description": "Конструктор сайтов amoore",
   "id": "/?source=pwa",
   "start_url": "/?source=pwa",
@@ -11,8 +11,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#F4F1EA",
+  "theme_color": "#F4F1EA",
   "lang": "ru",
   "dir": "ltr",
   "categories": [
@@ -22,25 +22,25 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "icons/icon-192.6e64985a.png",
+      "src": "icons/icon-192.8ad8da5d.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.60d51745.png",
+      "src": "icons/icon-512.23bc2a9f.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/maskable-192.a105df44.png",
+      "src": "icons/maskable-192.321eb105.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/maskable-512.c51efd41.png",
+      "src": "icons/maskable-512.4b93f90d.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

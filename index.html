@@ -1,8 +1,9 @@
 
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-brand="studio">
 <head>
   <meta charset="UTF-8">
+  <script src="amoore-splash.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- pwa:begin (генерируется scripts/gen-pwa.py — руками не править) -->
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -10,32 +11,33 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Студия">
-  <meta name="application-name" content="Студия">
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.b39ca743.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.dbae89c3.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.6e64985a.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-180.1b6411c3.png">
+  <meta name="apple-mobile-web-app-title" content="a. studio">
+  <meta name="application-name" content="a. studio">
+  <link rel="icon" href="icons/favicon-48.b8887b50.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.0663282f.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.0ec54055.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.8ad8da5d.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-180.469c947b.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-startup-image" href="icons/splash-1320x2868.54ecb1c9.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1206x2622.ccfa5e8d.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1290x2796.7edc3c59.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1179x2556.db9b7f04.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1284x2778.105ea103.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1170x2532.81787ab8.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1125x2436.30ef10b5.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1242x2688.c58f5b48.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-828x1792.a613e21a.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-750x1334.d3cd5689.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1242x2208.7c94d559.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-2064x2752.dda15c1f.png" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-2048x2732.3f3e8055.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1668x2388.827ee7af.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1668x2224.95999b9c.png" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1640x2360.7feb842f.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1620x2160.4346e2a1.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1536x2048.51b95ac6.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="icons/splash-1488x2266.c780a90a.png" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1320x2868.7bc865a9.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1206x2622.2e440cbd.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1290x2796.382070ef.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1179x2556.3fab4aa4.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1284x2778.eeac6845.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1170x2532.5f2420fc.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1125x2436.9c7489dd.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1242x2688.e8b4ea7e.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-828x1792.01773692.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-750x1334.048b4af1.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1242x2208.9ba7c7da.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-2064x2752.0914da6f.png" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-2048x2732.1dde4658.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1668x2388.59b848c4.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1668x2224.12714614.png" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1640x2360.786e422d.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1620x2160.afe2a881.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1536x2048.189c92a3.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1488x2266.9e8a152d.png" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
   <!-- pwa:end -->
   <meta name="description" content="amoore studio — пространство для управления и создания сайтов.">
 
@@ -46,9 +48,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <script src="amoore-ux.js?v=6.3.2"></script>
-  <link rel="stylesheet" href="style.css?v=6.3.2">
-  <link rel="stylesheet" href="amoore-theme.css?v=6.3.2">
+  <script src="amoore-ux.js?v=6.4.0"></script>
+  <link rel="stylesheet" href="style.css?v=6.4.0">
+  <link rel="stylesheet" href="amoore-theme.css?v=6.4.0">
 </head>
 
 <body class="pill-shell pill-nav">
@@ -70,7 +72,7 @@
     <div class="ux-bar">
       <div class="ux-left">
         <a class="ux-logo" href="#" aria-label="amoore studio">
-          <span class="ux-mark">a.</span>
+          <span class="ux-mark" aria-hidden="true"><svg class="am-glyph" viewBox="-30 -310 720 620" aria-hidden="true" focusable="false"><circle cx="250" cy="0" r="210" fill="none" stroke="currentColor" stroke-width="80"/><rect x="420" y="-250" width="80" height="500" rx="40" fill="currentColor"/><circle class="am-dot" cx="620" cy="210" r="40"/></svg></span>
           <span class="ux-name"><strong>amoore studio</strong><small id="workspace-name-label">Моё пространство</small></span>
         </a>
         <button type="button" class="ux-chip nx-version-chip" id="nx-version-chip" data-ux-chip aria-haspopup="dialog" aria-label="История обновлений">v6</button>
@@ -120,7 +122,7 @@
               <h2>Всё начинается с идеи.</h2>
               <p>Единое пространство для ваших сайтов, материалов и будущих проектов.</p>
             </div>
-            <div class="welcome-decoration">a.</div>
+            <div class="welcome-decoration" aria-hidden="true"><svg class="am-glyph" viewBox="-30 -310 720 620" aria-hidden="true" focusable="false"><circle cx="250" cy="0" r="210" fill="none" stroke="currentColor" stroke-width="80"/><rect x="420" y="-250" width="80" height="500" rx="40" fill="currentColor"/><circle class="am-dot" cx="620" cy="210" r="40"/></svg></div>
           </section>
 
           <div class="section-heading">
@@ -371,24 +373,24 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=6.3.2"></script>
-  <script src="studio-motion.js?v=6.3.2"></script>
-  <script src="studio-data.js?v=6.3.2"></script>
-  <script src="studio-blocks.js?v=6.3.2"></script>
-  <script src="studio-templates.js?v=6.3.2"></script>
-  <script src="studio-export.js?v=6.3.2"></script>
-  <script src="studio-visual.js?v=6.3.2"></script>
-  <script src="studio-site.js?v=6.3.2"></script>
-  <script src="studio-github.js?v=6.3.2"></script>
-  <script src="studio-publish.js?v=6.3.2"></script>
-  <script src="studio-editor.js?v=6.3.2"></script>
-<script src="studio-v5.js?v=6.3.2"></script>
+  <script src="app.js?v=6.4.0"></script>
+  <script src="studio-motion.js?v=6.4.0"></script>
+  <script src="studio-data.js?v=6.4.0"></script>
+  <script src="studio-blocks.js?v=6.4.0"></script>
+  <script src="studio-templates.js?v=6.4.0"></script>
+  <script src="studio-export.js?v=6.4.0"></script>
+  <script src="studio-visual.js?v=6.4.0"></script>
+  <script src="studio-site.js?v=6.4.0"></script>
+  <script src="studio-github.js?v=6.4.0"></script>
+  <script src="studio-publish.js?v=6.4.0"></script>
+  <script src="studio-editor.js?v=6.4.0"></script>
+<script src="studio-v5.js?v=6.4.0"></script>
 <script>window.AMOORE_SITE_ID = 'studio';</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="amoore-core.js?v=6.3.2"></script>
-<script src="amoore-id.js?v=6.3.2"></script>
-<script src="amoore-pwa.js?v=6.3.2" defer></script>
-<script src="amoore-cmdk.js?v=6.3.2" defer></script>
+<script src="amoore-core.js?v=6.4.0"></script>
+<script src="amoore-id.js?v=6.4.0"></script>
+<script src="amoore-pwa.js?v=6.4.0" defer></script>
+<script src="amoore-cmdk.js?v=6.4.0" defer></script>
 <script>window.addEventListener("DOMContentLoaded",function(){window.amooreID&&amooreID.boot({site:"studio"});});</script>
 <script>(function(){var b=document.getElementById("pill-search");if(!b)return;b.addEventListener("click",function(){if(window.amooreID&&typeof window.amooreID.openPeopleSearch==="function")window.amooreID.openPeopleSearch();else document.dispatchEvent(new KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true}));});})();</script>
 </body>
