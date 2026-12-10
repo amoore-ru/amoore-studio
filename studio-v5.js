@@ -1,4 +1,4 @@
-/* amoore studio 2.0 — v5.8.0: ✨ AI-копирайтер (Edge Function ai-copy → Groq), генерация OG-картинки и фона (Pollinations.ai). */
+/* amoore studio 2.0 — v5.8.0: AI-копирайтер (Edge Function ai-copy → Groq), генерация OG-картинки и фона (Pollinations.ai). */
 (function () {
   "use strict";
   const S = window.AmooreStudio; if (!S) return;
@@ -12,7 +12,7 @@
   }
   async function ai(prompt) {
     const t = await token();
-    if (!t) { window.amooreID && amooreID.openLogin("Для ✨ AI нужен вход: пришлём ссылку на почту."); throw new Error("Нужно войти"); }
+    if (!t) { window.amooreID && amooreID.openLogin("Для AI нужен вход: пришлём ссылку на почту."); throw new Error("Нужно войти"); }
     const r = await fetch(SB + "/functions/v1/ai-copy", { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + t }, body: JSON.stringify({ prompt }) });
     const d = await r.json().catch(() => ({}));
     if (r.status === 429) throw new Error("Слишком часто — подождите минуту");
@@ -21,11 +21,11 @@
   }
   const projectName = () => ($("#detail-title") && $("#detail-title").textContent.trim()) || "сайт";
 
-  // --- кнопки «✨ Сгенерировать» у многострочных полей блоков
+  // --- кнопки «Сгенерировать» у многострочных полей блоков
   function decorate() {
     document.querySelectorAll("textarea[data-f][data-b]:not([data-ai])").forEach(ta => {
       ta.dataset.ai = "1";
-      const btn = document.createElement("button"); btn.type = "button"; btn.className = "secondary-button ai-gen"; btn.textContent = "✨ Сгенерировать"; btn.style.marginTop = "6px";
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "secondary-button ai-gen"; btn.textContent = "Сгенерировать"; btn.style.marginTop = "6px";
       btn.addEventListener("click", async () => {
         const b = ta.dataset.b, title = ($('input[data-f="title"][data-b="' + b + '"]') || {}).value || "";
         const label = (ta.closest("label") && ta.closest("label").childNodes[0].textContent || "").trim();
@@ -73,7 +73,7 @@
   decorate();
 })();
 
-/* v5.3: «Настройки → Профиль» — единый профиль amoore id (аватарка, ник, привязка Телеграма), как на сайте и в админке.
+/* v5.3: «Настройки → Профиль» — единый профиль amoore id (аватарка, ник, привязка Telegram), как на сайте и в админке.
    Без входа показываем кнопку «Войти» (то же окно входа по 6-значному коду) и объясняем, зачем он нужен. */
 (function () {
   var mounted = false;

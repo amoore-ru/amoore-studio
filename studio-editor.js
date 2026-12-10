@@ -99,7 +99,7 @@
         <label class="ed-span-2">Meta-title <small id="ed-seo-title-n"></small><input type="text" id="ed-seo-title" maxlength="70" placeholder="До 60–70 символов" value="${esc(cur.settings.seoTitle || "")}"></label>
         <label class="ed-span-2">Meta-description <small id="ed-seo-desc-n"></small><textarea id="ed-seo-desc" rows="3" maxlength="160" placeholder="До 160 символов">${esc(cur.settings.seoDescription || "")}</textarea></label>
         <label class="ed-span-2">OpenGraph-картинка (https, 1200×630)<input type="url" id="ed-og-image" maxlength="500" placeholder="https://…" inputmode="url" autocapitalize="none" value="${esc(cur.settings.ogImage || "")}"></label>
-        <div class="ed-span-2"><button type="button" class="secondary-button" id="ed-og-gen">✨ Сгенерировать OG-картинку</button> <img id="ed-og-prev" alt="" loading="lazy" hidden style="max-width:100%;border-radius:12px;margin-top:8px"></div>
+        <div class="ed-span-2"><button type="button" class="secondary-button" id="ed-og-gen">Сгенерировать OG-картинку</button> <img id="ed-og-prev" alt="" loading="lazy" hidden style="max-width:100%;border-radius:12px;margin-top:8px"></div>
       </div>
       <details class="ed-advanced"><summary>Свой CSS</summary>
         <textarea id="ed-custom-css" rows="6" placeholder="/* Дополнительные стили сайта */">${esc(cur.settings.customCss || "")}</textarea>
