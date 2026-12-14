@@ -1,7 +1,7 @@
 /**
  * amoore-core.js — v5.8.0 «SMART AUTH & PRE-RUST»
  * Единая версия экосистемы: window.AMOORE_VERSION (см. константу ниже). Файл ОБЯЗАН быть
- * побайтно одинаковым в amoore-ru, amoore-studio и amoore-dev/shared (проверяет run_qa.sh).
+ * побайтно одинаковым в amoore-ru и amoore-studio (npm run check:shared).
  *
  * Подключение:
  *   <script>window.AMOORE_SITE_ID = 'landing';</script>
@@ -32,7 +32,7 @@
     // Глобальная версия экосистемы: админка, лендинг и студия сверяются по ней.
     // Версия из кода — ФОЛЛБЭК. Живая версия тянется из БД (global_settings.changelog, последняя запись):
     // так версиями управляют из админки, не трогая код. База недоступна → остаётся v4.0.0.
-    AMOORE_VERSION: "6.5.0",
+    AMOORE_VERSION: "6.5.2",
     client: null,
     cfg: null,
     // строка ecosystem_sites для этого сайта
@@ -261,6 +261,61 @@
     } catch (e) {
       return Promise.resolve(null);
     }
+  }
+  var LOG_MAX = 10;
+  var logSent = 0;
+  var logSeen = {};
+  var logQueue = [];
+  var logBusy = false;
+  function postLog(ev) {
+    logSent++;
+    try {
+      S.client.rpc("log_user_event", { p_event_type: ev.t, p_error_message: ev.m || null, p_stack: ev.s || null, p_page_url: String(location.href).replace(/[#?].*$/, ""), p_site_id: SITE_ID }).then(function() {
+      }, function() {
+      });
+    } catch (e) {
+    }
+  }
+  function sendLog(ev) {
+    if (logSent + logQueue.length >= LOG_MAX) return;
+    var key = ev.t + "|" + String(ev.m).slice(0, 120);
+    if (logSeen[key]) return;
+    logSeen[key] = 1;
+    if (!S.client) {
+      logQueue.push(ev);
+      return;
+    }
+    postLog(ev);
+  }
+  function flushLogQueue() {
+    if (logBusy || !S.client) return;
+    logBusy = true;
+    logQueue.splice(0).forEach(postLog);
+    logBusy = false;
+  }
+  function installErrorLogger() {
+    try {
+      if (window.__amooreErrLog) return;
+      window.__amooreErrLog = true;
+      window.addEventListener("error", function(e) {
+        if (!e || !e.message && !e.error) return;
+        sendLog({ t: "error", m: String(e.message || e.error && e.error.message || "error") + (e.filename ? " @ " + String(e.filename).split("/").pop() + ":" + (e.lineno || 0) + ":" + (e.colno || 0) : ""), s: e.error && e.error.stack ? String(e.error.stack) : null });
+      });
+      window.addEventListener("unhandledrejection", function(e) {
+        var r = e && e.reason;
+        sendLog({ t: "unhandled_rejection", m: String(r && r.message || r || "unhandled rejection"), s: r && r.stack ? String(r.stack) : null });
+      });
+    } catch (e) {
+    }
+  }
+  function trackVisitLog() {
+    try {
+      if (sessionStorage.getItem("amoore_vlog_" + SITE_ID)) return;
+      if (storedTokens().length) return;
+      sessionStorage.setItem("amoore_vlog_" + SITE_ID, "1");
+    } catch (e) {
+    }
+    sendLog({ t: "visit", m: null, s: null });
   }
 
   // src/shared/core/auth.ts
@@ -1425,6 +1480,7 @@
     }
   }
   async function boot() {
+    installErrorLogger();
     captureGodParam();
     if (window.supabase && window.supabase.createClient) {
       S.client = window.supabase.createClient(SB_URL, SB_ANON, {
@@ -1435,7 +1491,9 @@
       console.warn("[amoore-core] supabase-js не загружен — работаем через REST");
       S.client = null;
     }
+    flushLogQueue();
     safe(trackVisit);
+    safe(trackVisitLog);
     safe(loadChangelogList);
     S.cfgPromise = safe(async function() {
       S.cfg = await fetchConfig(true);
