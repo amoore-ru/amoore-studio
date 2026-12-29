@@ -48,9 +48,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <script src="amoore-ux.js?v=6.5.2"></script>
-  <link rel="stylesheet" href="style.css?v=6.5.2">
-  <link rel="stylesheet" href="amoore-theme.css?v=6.5.2">
+  <script src="amoore-ux.js?v=7.0.0-n2"></script>
+  <link rel="stylesheet" href="style.css?v=7.0.0">
+  <link rel="stylesheet" href="amoore-theme.css?v=7.0.0">
+<link rel="stylesheet" href="amoore-premium.css?v=7.0.0-x">
 </head>
 
 <body class="pill-shell pill-nav">
@@ -79,13 +80,13 @@
       </div>
       <div class="ux-panel" id="ux-panel">
         <nav class="ux-nav" id="ux-nav" aria-label="Навигация">
-          <button class="ux-tab active" data-view="projects" type="button">Проекты <span class="ux-count" id="project-count">0</span></button>
-          <button class="ux-tab" data-view="templates" type="button">Шаблоны</button>
-          <button class="ux-tab" data-view="media" type="button">Медиатека</button>
-          <button class="ux-tab" data-view="settings" type="button">Настройки</button>
+          <button class="ux-tab active" data-view="projects" type="button" title="Проекты" aria-label="Проекты">Проекты <span class="ux-count" id="project-count">0</span></button>
+          <button class="ux-tab" data-view="templates" type="button" title="Шаблоны" aria-label="Шаблоны">Шаблоны</button>
+          <button class="ux-tab" data-view="media" type="button" title="Медиатека" aria-label="Медиатека">Медиатека</button>
+          <button class="ux-tab" data-view="settings" type="button" title="Настройки" aria-label="Настройки">Настройки</button>
         </nav>
         <div class="ux-group">
-          <a class="ux-icon-btn ux-settings-link" data-ux-settings href="https://amoore-dev.pages.dev/#settings" title="Настройки" aria-label="Настройки" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+          <a class="ux-icon-btn ux-settings-link" data-ux-settings href="https://core.amoore.cc.cd/#settings" title="Настройки" aria-label="Настройки" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
           <div class="ux-user" data-ux-user hidden><span class="ux-avatar" data-ux-avatar aria-hidden="true"></span><span class="ux-user-name" data-ux-user-name></span></div>
           <button type="button" class="ux-logout" data-ux-logout id="logout-btn" hidden>Выйти</button>
         </div>
@@ -373,25 +374,26 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=6.5.2"></script>
-  <script src="studio-motion.js?v=6.5.2"></script>
-  <script src="studio-data.js?v=6.5.2"></script>
-  <script src="studio-blocks.js?v=6.5.2"></script>
-  <script src="studio-templates.js?v=6.5.2"></script>
-  <script src="studio-export.js?v=6.5.2"></script>
-  <script src="studio-visual.js?v=6.5.2"></script>
-  <script src="studio-site.js?v=6.5.2"></script>
-  <script src="studio-github.js?v=6.5.2"></script>
-  <script src="studio-publish.js?v=6.5.2"></script>
-  <script src="studio-editor.js?v=6.5.2"></script>
-<script src="studio-v5.js?v=6.5.2"></script>
+  <script src="app.js?v=7.0.0"></script>
+  <script src="studio-motion.js?v=7.0.0"></script>
+  <script src="studio-data.js?v=7.0.0"></script>
+  <script src="studio-blocks.js?v=7.0.0"></script>
+  <script src="studio-templates.js?v=7.0.0"></script>
+  <script src="studio-export.js?v=7.0.0"></script>
+  <script src="studio-visual.js?v=7.0.0"></script>
+  <script src="studio-site.js?v=7.0.0"></script>
+  <script src="studio-github.js?v=7.0.0"></script>
+  <script src="studio-publish.js?v=7.0.0"></script>
+  <script src="studio-editor.js?v=7.0.0"></script>
+<script src="studio-v5.js?v=7.0.0"></script>
 <script>window.AMOORE_SITE_ID = 'studio';</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="amoore-core.js?v=6.5.2"></script>
-<script src="amoore-id.js?v=6.5.2"></script>
-<script src="amoore-pwa.js?v=6.5.2" defer></script>
-<script src="amoore-cmdk.js?v=6.5.2" defer></script>
+<script src="amoore-core.js?v=7.0.0"></script>
+<script src="amoore-id.js?v=7.0.0"></script>
+<script src="amoore-pwa.js?v=7.0.0" defer></script>
+<script src="amoore-cmdk.js?v=7.0.0" defer></script>
 <script>window.addEventListener("DOMContentLoaded",function(){window.amooreID&&amooreID.boot({site:"studio"});});</script>
 <script>(function(){var b=document.getElementById("pill-search");if(!b)return;b.addEventListener("click",function(){if(window.amooreID&&typeof window.amooreID.openPeopleSearch==="function")window.amooreID.openPeopleSearch();else document.dispatchEvent(new KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true}));});})();</script>
+<script src="amoore-newyear.js?v=7.0.0-n2" data-site="amoore-studio" defer></script>
 </body>
 </html>

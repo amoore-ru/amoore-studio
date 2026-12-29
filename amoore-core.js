@@ -16,8 +16,8 @@
 "use strict";
 (() => {
   // src/shared/core/config.ts
-  var DEV_URL = "https://amoore-dev.pages.dev/";
-  var STUDIO_URL = "https://amoore-studio.pages.dev/";
+  var DEV_URL = "https://core.amoore.cc.cd/";
+  var STUDIO_URL = "https://studio.amoore.cc.cd/";
   var SITE_ID = window.AMOORE_SITE_ID || "landing";
   var SB_URL = window.AMOORE_SUPABASE_URL || "https://wogouiecoigzmxqccnsk.supabase.co";
   var SB_ANON = window.AMOORE_SUPABASE_ANON || "sb_publishable_iGhPrxcxzUuop_bKdy-k7g_zWPzTT8Q";
@@ -32,7 +32,7 @@
     // Глобальная версия экосистемы: админка, лендинг и студия сверяются по ней.
     // Версия из кода — ФОЛЛБЭК. Живая версия тянется из БД (global_settings.changelog, последняя запись):
     // так версиями управляют из админки, не трогая код. База недоступна → остаётся v4.0.0.
-    AMOORE_VERSION: "6.5.2",
+    AMOORE_VERSION: "7.0.0",
     client: null,
     cfg: null,
     // строка ecosystem_sites для этого сайта
