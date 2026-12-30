@@ -1,6 +1,6 @@
 
 /* =========================================================
-   AMOORE STUDIO 2.0
+   amoore STUDIO 2.0
    Premium visual system
    ========================================================= */
 :root {
@@ -1184,7 +1184,7 @@ body.dark .active-pill{
     transition-duration: .01ms !important;
   }
 }
-/* AMOORE STUDIO 2.0 — NEW CONTROLS */
+/* amoore STUDIO 2.0 — NEW CONTROLS */
 .project-card-actions{
   display: flex;
   flex-wrap: wrap;

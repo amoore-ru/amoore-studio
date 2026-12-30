@@ -1,6 +1,6 @@
 
 /* =========================================================
-   AMOORE STUDIO 2.0 — APPLICATION CORE
+   amoore STUDIO 2.0 — APPLICATION CORE
    ========================================================= */
 
 "use strict";
