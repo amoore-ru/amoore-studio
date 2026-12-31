@@ -2326,3 +2326,6 @@ img, video, canvas, iframe { max-width: 100%; }
 
 /* v6.1: заголовок на тёмном баннере — светлый (раньше наследовал тёмный цвет темы и не читался); перебивает общие h1–h3 из amoore-theme.css */
 html body .welcome-banner h2 { color: #F6F1E7 !important; -webkit-text-fill-color: #F6F1E7 !important; background: none !important; text-shadow: 0 1px 18px rgba(0, 0, 0, .35); }
+
+/* Разделы настроек на телефоне: сеткой, без горизонтальной прокрутки. */
+@media (max-width:767px){html body .settings-layout>.settings-sidebar{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}html body .settings-sidebar>.settings-tab{width:100%!important;min-width:0!important}}

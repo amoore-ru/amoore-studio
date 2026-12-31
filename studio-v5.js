@@ -89,7 +89,7 @@
   function mount() {
     var host = document.getElementById("studio-profile-host"); if (!host) return;
     if (!window.amooreID) { guest(host); return; }
-    try { amooreID.renderProfile(host, "profile").then(function (card) {
+    try { amooreID.renderProfile(host, "").then(function (card) {
       if (!card) { mounted = false; guest(host); } else mounted = true; }).catch(function () { host.innerHTML = '<p class="muted">Профиль временно недоступен.</p>'; }); } catch (e) {}
   }
   document.addEventListener("click", function (e) {
